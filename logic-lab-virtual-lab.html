@@ -108,8 +108,11 @@
     .circuit-scene { min-width: 0; margin-bottom: 12px; padding: 12px; border: 1px solid #dfe5ee; border-radius: 12px; background: #f5f8fc; }
     .scene-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .scene-caption { color: var(--muted); font-size: 10px; line-height: 1.4; }
-    .scene-reset { flex: 0 0 auto; padding: 5px 8px; border: 1px solid #d8dee8; border-radius: 6px; color: #3c4043; background: white; cursor: pointer; font-size: 10px; }
-    .scene-reset:disabled { color: #9aa0a6; cursor: not-allowed; }
+    .scene-controls { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; }
+    .scene-zoom, .scene-reset { min-height: 32px; border: 1px solid #d8dee8; border-radius: 6px; color: #3c4043; background: white; cursor: pointer; }
+    .scene-zoom { display: grid; width: 32px; place-items: center; font-size: 16px; }
+    .scene-reset { padding: 5px 8px; font-size: 10px; }
+    .scene-zoom:disabled, .scene-reset:disabled { color: #9aa0a6; cursor: not-allowed; }
     .webgl-stage { position: relative; height: 245px; overflow: hidden; border: 1px solid #dfe5ee; border-radius: 9px; background: radial-gradient(ellipse at 50% 35%, #fff, #e9f0f8 85%); }
     .webgl-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
     .webgl-stage canvas:active { cursor: grabbing; }
@@ -282,6 +285,10 @@
       .scenario-lab-layout { grid-template-columns: minmax(0, 1fr); }
       .simulation-visual { min-height: 220px; padding: 13px 9px; }
       .webgl-stage, .simulation-board .webgl-stage { height: 210px; }
+      .scene-toolbar { align-items: flex-start; flex-wrap: wrap; }
+      .scene-controls { margin-left: auto; }
+      .scene-zoom, .scene-reset { min-height: 44px; }
+      .scene-zoom { width: 44px; }
       .simulation-flow { grid-template-columns: minmax(65px, .8fr) minmax(18px, .25fr) minmax(92px, 1fr) minmax(18px, .25fr) minmax(58px, .6fr); gap: 3px; }
       .sim-input-node { gap: 4px; padding: 6px 5px; }
       .sim-input-node span { font-size: 8px; }
@@ -1130,7 +1137,7 @@
       ]);
     }
 
-    function create3dRenderer(canvas, labelsLayer, stage, resetButton) {
+    function create3dRenderer(canvas, labelsLayer, stage, resetButton, zoomInButton, zoomOutButton) {
       let gl;
       try {
         gl = canvas.getContext("webgl", { antialias: true, alpha: false });
@@ -1321,8 +1328,11 @@
       function onPointerUp() { drag = null; }
       function onWheel(event) {
         event.preventDefault();
-        state.zoom = Math.max(.65, Math.min(1.9, state.zoom * (event.deltaY < 0 ? 1.08 : .92)));
+        adjustZoom(event.deltaY < 0 ? 1.08 : .92);
       }
+      function adjustZoom(factor) { state.zoom = Math.max(.65, Math.min(1.9, state.zoom * factor)); }
+      function zoomIn() { adjustZoom(1.15); }
+      function zoomOut() { adjustZoom(1 / 1.15); }
       function resetView() { state.yaw = -.45; state.pitch = .48; state.zoom = 1; }
       function onContextLost(event) {
         event.preventDefault();
@@ -1338,6 +1348,8 @@
       canvas.addEventListener("wheel", onWheel, { passive: false });
       canvas.addEventListener("webglcontextlost", onContextLost);
       resetButton.addEventListener("click", resetView);
+      zoomInButton.addEventListener("click", zoomIn);
+      zoomOutButton.addEventListener("click", zoomOut);
       gl.enable(gl.DEPTH_TEST);
       frame = requestAnimationFrame(draw);
       return {
@@ -1373,6 +1385,8 @@
           canvas.removeEventListener("wheel", onWheel);
           canvas.removeEventListener("webglcontextlost", onContextLost);
           resetButton.removeEventListener("click", resetView);
+          zoomInButton.removeEventListener("click", zoomIn);
+          zoomOutButton.removeEventListener("click", zoomOut);
           gl.deleteBuffer(box.buffer);
           gl.deleteBuffer(sphere.buffer);
           gl.deleteProgram(program);
@@ -1426,14 +1440,16 @@
       nodes.push(outputNode);
       const scene = $("circuit-scene");
       if (!scene.dataset.rendererCreated) {
-        scene.innerHTML = `<div class="scene-toolbar"><span class="scene-caption">3D circuit board · drag to orbit · scroll to zoom</span><button class="scene-reset" id="builder-reset-view" type="button">Reset view</button></div>
+        scene.innerHTML = `<div class="scene-toolbar"><span class="scene-caption">3D circuit board · drag to orbit · +/− or scroll to zoom</span><div class="scene-controls"><button class="scene-zoom" id="builder-zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button><button class="scene-zoom" id="builder-zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button><button class="scene-reset" id="builder-reset-view" type="button">Reset view</button></div></div>
           <div class="webgl-stage" id="builder-3d-stage"><canvas id="builder-circuit-canvas" aria-label="Interactive 3D logic circuit"></canvas><div class="webgl-label-layer" id="builder-3d-labels"></div><div class="scene-fallback">Interactive 3D graphics are unavailable in this browser. The live circuit inputs, gates, and output are listed below.</div></div>
           <div class="scene-legend" id="builder-scene-legend"></div>`;
         scene.dataset.rendererCreated = "true";
-        circuit3dRenderer = create3dRenderer($("builder-circuit-canvas"), $("builder-3d-labels"), $("builder-3d-stage"), $("builder-reset-view"));
+        circuit3dRenderer = create3dRenderer($("builder-circuit-canvas"), $("builder-3d-labels"), $("builder-3d-stage"), $("builder-reset-view"), $("builder-zoom-in"), $("builder-zoom-out"));
         if (!circuit3dRenderer) {
           $("builder-3d-stage").classList.add("webgl-unavailable");
           $("builder-reset-view").disabled = true;
+          $("builder-zoom-in").disabled = true;
+          $("builder-zoom-out").disabled = true;
         }
       }
       $("builder-scene-legend").innerHTML = nodes.map(node => `<span class="${node.value ? "is-high" : ""}">${node.label} = ${Number(node.value)}</span>`).join("");
@@ -1505,16 +1521,18 @@
       if (!visual.dataset.rendererCreated) {
         visual.innerHTML = `<div class="simulation-board">
           <div class="simulation-board-heading"><span>Interactive 3D application circuit</span><span id="scenario-output-status"></span></div>
-          <div class="scene-toolbar"><span class="scene-caption">Drag to orbit · scroll to zoom</span><button class="scene-reset" id="scenario-reset-view" type="button">Reset view</button></div>
+          <div class="scene-toolbar"><span class="scene-caption">Drag to orbit · +/− or scroll to zoom</span><div class="scene-controls"><button class="scene-zoom" id="scenario-zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button><button class="scene-zoom" id="scenario-zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button><button class="scene-reset" id="scenario-reset-view" type="button">Reset view</button></div></div>
           <div class="webgl-stage" id="scenario-3d-stage"><canvas id="scenario-circuit-canvas" aria-label="Interactive 3D application circuit"></canvas><div class="webgl-label-layer" id="scenario-3d-labels"></div><div class="scene-fallback">Interactive 3D graphics are unavailable in this browser. The input/output signals and gate network are listed below.</div></div>
           <div class="scene-legend" id="scenario-scene-legend"></div>
           <p class="simulation-caption" id="scenario-scene-caption"></p>
         </div>`;
         visual.dataset.rendererCreated = "true";
-        scenario3dRenderer = create3dRenderer($("scenario-circuit-canvas"), $("scenario-3d-labels"), $("scenario-3d-stage"), $("scenario-reset-view"));
+        scenario3dRenderer = create3dRenderer($("scenario-circuit-canvas"), $("scenario-3d-labels"), $("scenario-3d-stage"), $("scenario-reset-view"), $("scenario-zoom-in"), $("scenario-zoom-out"));
         if (!scenario3dRenderer) {
           $("scenario-3d-stage").classList.add("webgl-unavailable");
           $("scenario-reset-view").disabled = true;
+          $("scenario-zoom-in").disabled = true;
+          $("scenario-zoom-out").disabled = true;
         }
       }
       const gateNodeLabel = gateLabels.length === 1 ? gateLabels[0] : "LOGIC NET";
