@@ -293,6 +293,12 @@
       .scenario-tools { width: 100%; justify-content: space-between; }
       .scenario-filter { flex: 1; }
     }
+    @media (max-width: 360px) {
+      .site-header { gap: 4px; padding-inline: 9px; }
+      .brand { gap: 5px; font-size: 14px; }
+      .brand-icon { width: 28px; height: 28px; }
+      .top-nav a { padding-inline: 4px; font-size: 10px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
       .simulation-board.is-running .signal-pulse, .simulation-board.is-running .sim-input-node, .simulation-board.is-running .logic-cube, .simulation-board.is-running .sim-output-light { animation: none !important; }
