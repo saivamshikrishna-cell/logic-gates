@@ -314,7 +314,7 @@
       </div>
       <div class="scenario-grid" id="scenario-grid"></div>
       <div class="empty-state" id="scenario-empty">No applications match that search. Try “AC”, “fridge”, or “elevator”.</div>
-      <section class="scenario-workbench" aria-labelledby="scenario-title">
+      <section class="scenario-workbench" id="scenario-workbench" aria-labelledby="scenario-title">
         <div>
           <h3 id="scenario-title"></h3>
           <p id="scenario-description"></p>
@@ -360,6 +360,7 @@
         id: "car", category: "Vehicles & transport", icon: "🚘", title: "Car start permissive",
         description: "A simplified start-enable example: ignition is on, the brake is pressed, and the gear is in Park or Neutral.",
         labels: ["Ignition on", "Brake pressed", "Gear in Park", "Gear in Neutral"],
+        demoInputs: [true, true, true, false],
         equation: "Start enable = ignition ∧ brake ∧ (park ∨ neutral)",
         evaluate: x => x[0] && x[1] && (x[2] || x[3]),
         on: "Start permissive is true", off: "Start is not permitted"
@@ -368,6 +369,7 @@
         id: "ac", category: "Home & appliances", icon: "❄", title: "Air conditioner cooling",
         description: "Cooling is requested only when the system is enabled and the room is warmer than the thermostat setpoint.",
         labels: ["AC enabled", "Room above setpoint"],
+        demoInputs: [true, true],
         equation: "Cooling = enabled ∧ room_warm",
         evaluate: x => x[0] && x[1],
         on: "Cooling request is active", off: "Cooling request is off"
@@ -376,6 +378,7 @@
         id: "lights", category: "Vehicles & transport", icon: "💡", title: "Automatic headlights",
         description: "A basic lighting rule turns the lights on when it is dark or the wipers are active.",
         labels: ["It is dark", "Wipers active"],
+        demoInputs: [true, false],
         equation: "Headlights = dark ∨ wipers",
         evaluate: x => x[0] || x[1],
         on: "Headlights are requested", off: "Headlights are not requested"
@@ -384,6 +387,7 @@
         id: "fridge", category: "Home & appliances", icon: "▣", title: "Refrigerator door alert",
         description: "An alert sounds if the door remains open after a delay has elapsed.",
         labels: ["Door open", "Delay elapsed"],
+        demoInputs: [true, true],
         equation: "Alert = door_open ∧ delay_elapsed",
         evaluate: x => x[0] && x[1],
         on: "Door alert is active", off: "No door alert"
@@ -392,6 +396,7 @@
         id: "elevator", category: "Vehicles & transport", icon: "⇧", title: "Elevator move request",
         description: "A simplified permission requires a valid request, closed doors, and a healthy safety circuit.",
         labels: ["Request valid", "Doors closed", "Safety circuit OK"],
+        demoInputs: [true, true, true],
         equation: "Move = request ∧ doors_closed ∧ safety_ok",
         evaluate: x => x[0] && x[1] && x[2],
         on: "Move permission is true", off: "Move permission is false"
@@ -400,6 +405,7 @@
         id: "washer", category: "Home & appliances", icon: "◉", title: "Washing machine start",
         description: "A basic start condition requires a start command, a locked door, and water ready.",
         labels: ["Start pressed", "Door locked", "Water ready"],
+        demoInputs: [true, true, true],
         equation: "Run = start ∧ door_locked ∧ water_ready",
         evaluate: x => x[0] && x[1] && x[2],
         on: "Run permission is true", off: "Run permission is false"
@@ -408,6 +414,7 @@
         id: "seatbelt", category: "Vehicles & transport", icon: "🚗", title: "Seat-belt reminder",
         description: "A reminder is requested when the vehicle is on and the belt is not fastened.",
         labels: ["Vehicle on", "Belt fastened"],
+        demoInputs: [true, false],
         equation: "Reminder = vehicle_on ∧ ¬belt_fastened",
         evaluate: x => x[0] && !x[1],
         on: "Seat-belt reminder is active", off: "No reminder is needed"
@@ -416,6 +423,7 @@
         id: "ev-charge", category: "Vehicles & transport", icon: "🔌", title: "Electric vehicle charge interlock",
         description: "A simplified charge request needs a connected plug, a parked vehicle, and a ready charger.",
         labels: ["Plug connected", "Vehicle parked", "Charger ready"],
+        demoInputs: [true, true, true],
         equation: "Charge = plug ∧ parked ∧ charger_ready",
         evaluate: x => x[0] && x[1] && x[2],
         on: "Charge request is enabled", off: "Charging is not enabled"
@@ -424,6 +432,7 @@
         id: "streetlight", category: "Industry & utilities", icon: "🌙", title: "Automatic streetlight",
         description: "A light turns on in darkness when its control circuit is enabled.",
         labels: ["It is dark", "Control enabled"],
+        demoInputs: [true, true],
         equation: "Lamp = dark ∧ enabled",
         evaluate: x => x[0] && x[1],
         on: "Streetlight is requested on", off: "Streetlight remains off"
@@ -432,6 +441,7 @@
         id: "room-lights", category: "Home & appliances", icon: "💡", title: "Smart room lighting",
         description: "Lights turn on for a manual override or when a room is occupied and dark.",
         labels: ["Room occupied", "It is dark", "Manual override"],
+        demoInputs: [true, true, false],
         equation: "Light = manual ∨ (occupied ∧ dark)",
         evaluate: x => x[2] || (x[0] && x[1]),
         on: "Room light is requested on", off: "Room light is off"
@@ -440,6 +450,7 @@
         id: "smart-lock", category: "Safety & security", icon: "🔒", title: "Smart door unlock",
         description: "An unlock request requires a valid credential, a closed door, and no lockdown.",
         labels: ["Credential valid", "Door closed", "Lockdown active"],
+        demoInputs: [true, true, false],
         equation: "Unlock = valid ∧ closed ∧ ¬lockdown",
         evaluate: x => x[0] && x[1] && !x[2],
         on: "Unlock request is permitted", off: "Door remains locked"
@@ -448,6 +459,7 @@
         id: "intrusion", category: "Safety & security", icon: "🚨", title: "Home intrusion alarm",
         description: "An alarm is triggered by a panic switch or an opened entry while the system is armed.",
         labels: ["System armed", "Door open", "Window open", "Panic switch"],
+        demoInputs: [true, true, false, false],
         equation: "Alarm = panic ∨ (armed ∧ (door_open ∨ window_open))",
         evaluate: x => x[3] || (x[0] && (x[1] || x[2])),
         on: "Alarm is active", off: "Alarm is inactive"
@@ -456,6 +468,7 @@
         id: "fire-alarm", category: "Safety & security", icon: "🔥", title: "Smoke and heat alarm",
         description: "A simple alarm output activates when either a smoke or heat input is detected.",
         labels: ["Smoke detected", "High heat detected"],
+        demoInputs: [true, false],
         equation: "Alarm = smoke ∨ heat",
         evaluate: x => x[0] || x[1],
         on: "Fire-warning output is active", off: "No warning input is detected"
@@ -464,6 +477,7 @@
         id: "microwave", category: "Home & appliances", icon: "▣", title: "Microwave start interlock",
         description: "A simplified start request needs power, a closed door, and a start command.",
         labels: ["Power available", "Door closed", "Start pressed"],
+        demoInputs: [true, true, true],
         equation: "Run = power ∧ door_closed ∧ start",
         evaluate: x => x[0] && x[1] && x[2],
         on: "Run request is permitted", off: "Run request is blocked"
@@ -472,6 +486,7 @@
         id: "dishwasher", category: "Home & appliances", icon: "◉", title: "Dishwasher start",
         description: "The cycle can be requested when start is pressed, the door is latched, and water is ready.",
         labels: ["Start pressed", "Door latched", "Water ready"],
+        demoInputs: [true, true, true],
         equation: "Cycle = start ∧ door_latched ∧ water_ready",
         evaluate: x => x[0] && x[1] && x[2],
         on: "Cycle request is enabled", off: "Cycle request is waiting"
@@ -480,6 +495,7 @@
         id: "garage", category: "Home & appliances", icon: "🚪", title: "Garage door safety",
         description: "A movement request is allowed only while the beam is clear and the safety sensor is healthy.",
         labels: ["Move requested", "Beam clear", "Safety sensor OK"],
+        demoInputs: [true, true, true],
         equation: "Move = request ∧ beam_clear ∧ sensor_ok",
         evaluate: x => x[0] && x[1] && x[2],
         on: "Movement request is permitted", off: "Movement is blocked"
@@ -488,6 +504,7 @@
         id: "crosswalk", category: "Vehicles & transport", icon: "🚦", title: "Pedestrian crossing request",
         description: "A simplified walk signal is requested after a button press when the vehicle signal is stopped.",
         labels: ["Crossing button pressed", "Vehicle signal stopped"],
+        demoInputs: [true, true],
         equation: "Walk = button ∧ vehicles_stopped",
         evaluate: x => x[0] && x[1],
         on: "Walk request is enabled", off: "Walk request is not enabled"
@@ -496,6 +513,7 @@
         id: "parking", category: "Vehicles & transport", icon: "🅿", title: "Parking barrier",
         description: "A barrier opens when a valid ticket is present, a vehicle is detected, and the exit path is clear.",
         labels: ["Valid ticket", "Vehicle detected", "Exit clear"],
+        demoInputs: [true, true, true],
         equation: "Open = ticket ∧ vehicle ∧ exit_clear",
         evaluate: x => x[0] && x[1] && x[2],
         on: "Barrier-open request is active", off: "Barrier stays closed"
@@ -504,6 +522,7 @@
         id: "conveyor", category: "Industry & utilities", icon: "⚙", title: "Conveyor safety interlock",
         description: "A conveyor run request needs a closed guard and a healthy motor-status input.",
         labels: ["Run requested", "Guard closed", "Motor healthy"],
+        demoInputs: [true, true, true],
         equation: "Run = request ∧ guard_closed ∧ motor_ok",
         evaluate: x => x[0] && x[1] && x[2],
         on: "Run permission is true", off: "Run permission is false"
@@ -512,6 +531,7 @@
         id: "tank-pump", category: "Industry & utilities", icon: "💧", title: "Water tank pump",
         description: "A pump is requested when the tank is low, power is available, and maintenance mode is off.",
         labels: ["Tank level low", "Power available", "Maintenance mode"],
+        demoInputs: [true, true, false],
         equation: "Pump = low ∧ power ∧ ¬maintenance",
         evaluate: x => x[0] && x[1] && !x[2],
         on: "Pump request is active", off: "Pump remains off"
@@ -520,6 +540,7 @@
         id: "irrigation", category: "Industry & utilities", icon: "🌱", title: "Automatic irrigation",
         description: "Watering is requested when the system is enabled, soil is dry, and rain is not detected.",
         labels: ["System enabled", "Soil dry", "Rain detected"],
+        demoInputs: [true, true, false],
         equation: "Water = enabled ∧ dry ∧ ¬rain",
         evaluate: x => x[0] && x[1] && !x[2],
         on: "Watering request is active", off: "Watering is off"
@@ -528,6 +549,7 @@
         id: "ups", category: "Industry & utilities", icon: "🔋", title: "UPS backup power",
         description: "A backup supply is requested when mains power fails and the battery is healthy.",
         labels: ["Mains failure", "Battery healthy"],
+        demoInputs: [true, true],
         equation: "Backup = mains_fail ∧ battery_ok",
         evaluate: x => x[0] && x[1],
         on: "Backup output is requested", off: "Backup output is not requested"
@@ -536,6 +558,7 @@
         id: "oxygen-alarm", category: "Safety & security", icon: "🩺", title: "Oxygen monitor warning",
         description: "A warning output activates for a low-oxygen reading or a sensor-fault input.",
         labels: ["Oxygen level low", "Sensor fault"],
+        demoInputs: [true, false],
         equation: "Warning = low_oxygen ∨ sensor_fault",
         evaluate: x => x[0] || x[1],
         on: "Warning output is active", off: "No warning input is present"
@@ -544,6 +567,7 @@
         id: "parity", category: "Computing", icon: "⌨", title: "Digital parity error detector",
         description: "For two data bits and an even-parity bit, an error is flagged when the received parity differs from the expected XOR.",
         labels: ["Data bit 1", "Data bit 2", "Received parity bit"],
+        demoInputs: [true, false, false],
         equation: "Error = received_parity ⊕ data1 ⊕ data2",
         evaluate: x => x[2] !== (x[0] !== x[1]),
         on: "Parity mismatch detected", off: "Parity check passes"
@@ -552,6 +576,7 @@
         id: "water-leak", category: "Home & appliances", icon: "💧", title: "Home water-leak alert",
         description: "A leak warning is sent when the leak sensor activates while monitoring is enabled.",
         labels: ["Leak detected", "Monitoring enabled"],
+        demoInputs: [true, true],
         equation: "Alert = leak ∧ monitoring",
         evaluate: x => x[0] && x[1],
         on: "Leak alert is active", off: "No leak alert"
@@ -560,6 +585,7 @@
         id: "faucet", category: "Home & appliances", icon: "🚰", title: "Touchless faucet",
         description: "Water is requested when hands are detected and the water supply is enabled.",
         labels: ["Hands detected", "Water supply enabled"],
+        demoInputs: [true, true],
         equation: "Flow = hands ∧ supply_enabled",
         evaluate: x => x[0] && x[1],
         on: "Water-flow request is active", off: "Water flow is off"
@@ -568,6 +594,7 @@
         id: "fridge-cooling", category: "Home & appliances", icon: "❄", title: "Refrigerator cooling request",
         description: "A simplified compressor request needs cooling enabled, a warm compartment, and a closed door.",
         labels: ["Cooling enabled", "Temperature above target", "Door closed"],
+        demoInputs: [true, true, true],
         equation: "Cool = enabled ∧ warm ∧ door_closed",
         evaluate: x => x[0] && x[1] && x[2],
         on: "Cooling request is active", off: "Cooling request is off"
@@ -578,7 +605,7 @@
     let nextGateId = 2;
     let outputSource = "G1";
     let selectedScenario = scenarios[0];
-    let scenarioInputs = scenarios[0].labels.map(() => false);
+    let scenarioInputs = [...scenarios[0].demoInputs];
     const $ = id => document.getElementById(id);
     function renderGateCards() {
       $("gate-grid").innerHTML = gateCards.map(([name, text]) => `
@@ -813,8 +840,10 @@
       const button = event.target.closest("[data-open-scenario]");
       if (!button) return;
       selectedScenario = scenarios.find(scenario => scenario.id === button.dataset.openScenario);
-      scenarioInputs = selectedScenario.labels.map(() => false);
+      scenarioInputs = [...selectedScenario.demoInputs];
       renderScenarioWorkbench();
+      $("scenario-workbench").scrollIntoView({ behavior: "instant", block: "center" });
+      $("scenario-controls").querySelector("button").focus({ preventScroll: true });
     });
     $("scenario-controls").addEventListener("click", event => {
       const button = event.target.closest("[data-scenario-input]");
