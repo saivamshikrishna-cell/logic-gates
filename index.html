@@ -92,12 +92,19 @@
     .text-btn { border: 0; color: var(--blue); background: transparent; }
     .text-btn:hover { background: var(--blue-soft); }
     button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-    .circuit-inputs { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 11px; }
-    .input-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 37px; padding: 5px 11px 5px 8px; border: 1px solid var(--line); border-radius: 20px; background: white; cursor: pointer; font-size: 12px; }
-    .input-toggle:hover { border-color: #9bbcf0; }
-    .toggle-dot { width: 18px; height: 18px; border: 2px solid #9aa0a6; border-radius: 50%; background: white; }
-    .input-toggle[aria-pressed="true"] { border-color: #a8c7fa; color: var(--blue-dark); background: #f5f8ff; }
-    .input-toggle[aria-pressed="true"] .toggle-dot { border-color: var(--blue); background: var(--blue); box-shadow: inset 0 0 0 4px white; }
+    .workbench-step { margin-top: 20px; }
+    .workbench-step-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .workbench-step-heading h4 { margin: 0; font-size: 14px; font-weight: 650; }
+    .workbench-step-heading p { margin: 4px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .circuit-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 9px; }
+    .circuit-input-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 10px; border: 1px solid #dfe4eb; border-radius: 11px; background: #fbfcfe; }
+    .circuit-input-label { display: flex; min-width: 0; align-items: center; gap: 8px; }
+    .circuit-input-label strong { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 8px; color: var(--blue-dark); background: var(--blue-soft); font: 700 13px ui-monospace, Consolas, monospace; }
+    .circuit-input-label span { color: #3c4043; font-size: 12px; font-weight: 600; }
+    .circuit-input-actions { display: flex; align-items: center; gap: 5px; }
+    .circuit-input-remove { display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; font-size: 17px; }
+    .circuit-input-remove:hover { color: var(--red); background: #fce8e6; }
+    .circuit-input-add { min-height: 36px; padding-inline: 11px; }
     .circuit-scene {
       min-width: 0; margin-bottom: 12px; padding: 14px; overflow-x: auto; border: 1px solid #dfe5ee; border-radius: 12px;
       background-color: #f8fbff; background-image: linear-gradient(#dce7f333 1px, transparent 1px), linear-gradient(90deg, #dce7f333 1px, transparent 1px);
@@ -131,12 +138,14 @@
     .remove-gate:hover { color: var(--red); background: #fce8e6; }
     .output-select-row { display: flex; align-items: center; gap: 9px; margin-top: 12px; color: var(--muted); font-size: 12px; }
     .output-select { width: 150px; }
-    .circuit-output { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; padding: 14px; border-radius: 11px; background: var(--soft); }
+    .circuit-output { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 16px; border: 2px solid #dfe4eb; border-radius: 13px; background: #f8f9fa; }
+    .circuit-output.is-high { border-color: #a8d5b3; background: #f4fbf5; }
     .output-copy { display: grid; gap: 4px; }
-    .output-copy strong { font-size: 13px; }
+    .output-copy strong { font-size: 15px; }
     .output-copy span { color: var(--muted); font-size: 11px; }
-    .output-badge { display: inline-grid; min-width: 46px; height: 42px; place-items: center; border-radius: 11px; color: #5f6368; background: #e8eaed; font: 750 20px ui-monospace, Consolas, monospace; }
-    .output-badge.on { color: var(--green); background: var(--green-soft); }
+    .output-badge { display: inline-grid; min-width: 58px; height: 54px; place-items: center; border-radius: 13px; color: #5f6368; background: #e8eaed; font: 750 26px ui-monospace, Consolas, monospace; }
+    .output-badge.on { color: var(--green); background: #d7f0dd; }
+    .output-badge-caption { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; text-align: center; }
     .formula-line { margin-top: 11px; color: #3c4043; font: 12px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
     .truth-table { width: 100%; border-collapse: collapse; margin-top: 15px; font: 12px ui-monospace, Consolas, monospace; }
     .truth-table th, .truth-table td { padding: 9px; border-bottom: 1px solid #e8eaed; text-align: center; }
@@ -249,7 +258,10 @@
       .quick-links a { display: inline-flex; min-height: 44px; align-items: center; }
       .clear-search { width: 40px; height: 40px; }
       .gate-use, .scenario-card button { display: inline-flex; min-height: 44px; align-items: center; }
-      .builder-tools button, .input-toggle { min-height: 44px; }
+      .builder-tools button, .circuit-input-add { min-height: 44px; }
+      .circuit-inputs { grid-template-columns: 1fr; }
+      .circuit-input-card { min-height: 58px; }
+      .workbench-step-heading { align-items: flex-start; }
       .circuit-row { min-width: 0; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr); gap: 7px; padding: 9px 7px; }
       .circuit-row > .step-number { grid-column: 1; grid-row: 1 / span 2; align-self: center; width: 25px; height: 25px; }
       .circuit-row > select[data-gate-type] { grid-column: 2; grid-row: 1; height: 44px; padding-inline: 6px; font-size: 11px; }
@@ -321,34 +333,47 @@
       </div>
       <div class="lab-layout">
         <section class="card card-pad" aria-labelledby="builder-card-title">
-          <h3 class="card-title" id="builder-card-title">Build a combinational circuit</h3>
-          <p class="subtle">Each stage can use A, B, a constant, or an earlier gate output. This keeps connections clear and prevents feedback loops.</p>
-          <div class="builder-tools">
-            <button class="primary-btn" id="add-gate" type="button">＋ Add a gate</button>
-            <button class="secondary-btn" id="reset-circuit" type="button">Reset circuit</button>
-          </div>
-          <div class="circuit-inputs" aria-label="Circuit input switches">
-            <button class="input-toggle" type="button" data-circuit-input="A" aria-pressed="false"><span class="toggle-dot" aria-hidden="true"></span><span>Input A <strong id="input-a-value">0</strong></span></button>
-            <button class="input-toggle" type="button" data-circuit-input="B" aria-pressed="false"><span class="toggle-dot" aria-hidden="true"></span><span>Input B <strong id="input-b-value">0</strong></span></button>
-          </div>
-          <div class="circuit-scene" id="circuit-scene" role="img" aria-label="Live 3D-style circuit stage visualization"></div>
-          <div class="circuit-list" id="circuit-list" aria-label="Circuit gate stages"></div>
-          <label class="output-select-row" for="output-source">Circuit output
-            <select class="output-select" id="output-source"></select>
-          </label>
-          <div class="circuit-output" aria-live="polite">
-            <div class="output-copy"><strong id="builder-output-title">Output Y</strong><span id="builder-output-caption">Waiting for inputs</span></div>
-            <span class="output-badge" id="builder-output">0</span>
-          </div>
-          <div class="formula-line" id="circuit-formula" aria-label="Circuit expression"></div>
+          <h3 class="card-title" id="builder-card-title">Build a logic circuit</h3>
+          <p class="subtle">Follow the steps: set each input, connect the gates, then read the result at Output Y.</p>
+          <section class="workbench-step" aria-labelledby="input-step-title">
+            <div class="workbench-step-heading">
+              <div><h4 id="input-step-title">1. Set the inputs</h4><p>Choose 0 (Off) or 1 (On) for each input.</p></div>
+              <button class="secondary-btn circuit-input-add" id="add-input" type="button">＋ Add input</button>
+            </div>
+            <div class="circuit-inputs" id="circuit-inputs" role="group" aria-label="Circuit input values"></div>
+          </section>
+          <section class="workbench-step" aria-labelledby="gate-step-title">
+            <div class="workbench-step-heading">
+              <div><h4 id="gate-step-title">2. Choose and connect gates</h4><p>Each gate can use any input or an earlier gate’s output.</p></div>
+              <div class="builder-tools" style="margin:0">
+                <button class="primary-btn" id="add-gate" type="button">＋ Add a gate</button>
+                <button class="secondary-btn" id="reset-circuit" type="button">Reset</button>
+              </div>
+            </div>
+            <div class="circuit-list" id="circuit-list" aria-label="Circuit gate stages"></div>
+            <div class="circuit-scene" id="circuit-scene" role="img" aria-label="Live 3D-style circuit stage visualization"></div>
+          </section>
+          <section class="workbench-step" aria-labelledby="output-step-title">
+            <div class="workbench-step-heading">
+              <div><h4 id="output-step-title">3. Read the output</h4><p>The output updates automatically when an input or gate changes.</p></div>
+              <label class="output-select-row" for="output-source">Output comes from
+                <select class="output-select" id="output-source"></select>
+              </label>
+            </div>
+            <div class="circuit-output" id="circuit-output-panel" aria-live="polite">
+              <div class="output-copy"><strong id="builder-output-title">Output Y = 0</strong><span id="builder-output-caption">Set the inputs to see the result.</span></div>
+              <div><span class="output-badge" id="builder-output">0</span><span class="output-badge-caption">Y value</span></div>
+            </div>
+            <div class="formula-line" id="circuit-formula" aria-label="Circuit expression"></div>
+          </section>
         </section>
 
         <section class="card card-pad" aria-labelledby="truth-title">
           <h3 class="card-title" id="truth-title">Live truth table</h3>
-          <p class="subtle">The highlighted row matches the current switch positions.</p>
+          <p class="subtle">Input columns update when you add inputs. The highlighted row matches your current values.</p>
           <div class="table-scroll">
             <table class="truth-table" aria-label="Truth table for the built circuit">
-              <thead><tr><th>Input A</th><th>Input B</th><th>Output Y</th></tr></thead>
+              <thead id="truth-head"></thead>
               <tbody id="truth-body"></tbody>
             </table>
           </div>
@@ -665,6 +690,8 @@
         on: "Cooling request is active", off: "Cooling request is off"
       }
     ];
+    const circuitInputLabels = ["A", "B", "C", "D", "E", "F"];
+    const maxCircuitInputs = circuitInputLabels.length;
     let circuitInputs = { A: false, B: false };
     let circuit = [{ id: 1, gate: "AND", a: "A", b: "B" }];
     let nextGateId = 2;
@@ -680,8 +707,30 @@
         </article>`).join("");
     }
 
+    function circuitInputNames() {
+      return circuitInputLabels.filter(name => Object.prototype.hasOwnProperty.call(circuitInputs, name));
+    }
+
+    function renderCircuitInputs() {
+      const names = circuitInputNames();
+      $("circuit-inputs").innerHTML = names.map(name => `
+        <div class="circuit-input-card">
+          <div class="circuit-input-label"><strong>${name}</strong><span>Input ${name}</span></div>
+          <div class="circuit-input-actions">
+            <div class="input-choice-group" role="group" aria-label="Set input ${name}">
+              <button class="input-choice" type="button" data-circuit-input="${name}" data-value="0" aria-pressed="${!circuitInputs[name]}" aria-label="Input ${name}: 0, off">0 Off</button>
+              <button class="input-choice" type="button" data-circuit-input="${name}" data-value="1" aria-pressed="${circuitInputs[name]}" aria-label="Input ${name}: 1, on">1 On</button>
+            </div>
+            ${name === "A" || name === "B" ? "" : `<button class="circuit-input-remove" type="button" data-remove-input="${name}" aria-label="Remove input ${name}" title="Remove input ${name}">×</button>`}
+          </div>
+        </div>`).join("");
+      $("add-input").disabled = names.length >= maxCircuitInputs;
+      $("add-input").textContent = names.length >= maxCircuitInputs ? "Maximum 6 inputs" : "＋ Add input";
+    }
+
     function sourceOptions(maxStage) {
-      const options = [["A", "Input A"], ["B", "Input B"], ["0", "Constant 0"], ["1", "Constant 1"]];
+      const options = circuitInputNames().map(name => [name, `Input ${name}`]);
+      options.push(["0", "Constant 0"], ["1", "Constant 1"]);
       circuit.slice(0, maxStage).forEach((stage, index) => options.push([`G${stage.id}`, `Gate ${index + 1} output`]));
       return options;
     }
@@ -689,17 +738,20 @@
     function renderBuilder() {
       $("circuit-list").innerHTML = circuit.map((stage, index) => {
         const options = sourceOptions(index);
+        const availableSources = options.map(([source]) => source);
+        if (!availableSources.includes(stage.a)) stage.a = circuitInputNames()[0];
+        if (!availableSources.includes(stage.b)) stage.b = circuitInputNames()[1] || circuitInputNames()[0];
         const sourceSelect = (key, label) => `<label class="sr-only" for="source-${stage.id}-${key}">${label} for gate ${index + 1}</label><select id="source-${stage.id}-${key}" data-stage="${stage.id}" data-source="${key}" aria-label="${label} for gate ${index + 1}">${options.map(([value, name]) => `<option value="${value}"${stage[key] === value ? " selected" : ""}>${name}</option>`).join("")}</select>`;
         return `<div class="circuit-row">
           <span class="step-number" aria-label="Gate ${index + 1}">${index + 1}</span>
           <label class="sr-only" for="gate-type-${stage.id}">Gate type for stage ${index + 1}</label>
           <select id="gate-type-${stage.id}" data-stage="${stage.id}" data-gate-type aria-label="Gate type for stage ${index + 1}">${gateEntries.map(([name]) => `<option value="${name}"${stage.gate === name ? " selected" : ""}>${name === "BUFFER" ? "Buffer" : name}</option>`).join("")}</select>
-          ${sourceSelect("a", "Input A")}
-          ${gates[stage.gate].inputs === 2 ? sourceSelect("b", "Input B") : '<span class="subtle" aria-label="This gate has one input">1 input</span>'}
+          ${sourceSelect("a", "First input")}
+          ${gates[stage.gate].inputs === 2 ? sourceSelect("b", "Second input") : '<span class="subtle" aria-label="This gate has one input">1 input</span>'}
           <button class="remove-gate" type="button" data-remove="${stage.id}" aria-label="Remove gate ${index + 1}" title="Remove this gate">×</button>
         </div>`;
       }).join("");
-      const outputs = [["A", "Input A"], ["B", "Input B"], ["0", "Constant 0"], ["1", "Constant 1"], ...circuit.map((stage, index) => [`G${stage.id}`, `Gate ${index + 1} output`])];
+      const outputs = [...circuitInputNames().map(name => [name, `Input ${name}`]), ["0", "Constant 0"], ["1", "Constant 1"], ...circuit.map((stage, index) => [`G${stage.id}`, `Gate ${index + 1} output`])];
       if (!outputs.some(([value]) => value === outputSource)) outputSource = circuit.length ? `G${circuit[circuit.length - 1].id}` : "A";
       $("output-source").innerHTML = outputs.map(([value, label]) => `<option value="${value}"${outputSource === value ? " selected" : ""}>${label}</option>`).join("");
       $("add-gate").disabled = circuit.length >= 6;
@@ -713,8 +765,8 @@
       return Boolean(values[source]);
     }
 
-    function evaluateCircuit(a, b) {
-      const values = { A: Boolean(a), B: Boolean(b) };
+    function evaluateCircuit(inputValues) {
+      const values = { ...inputValues };
       circuit.forEach(stage => {
         const gate = gates[stage.gate];
         values[`G${stage.id}`] = Boolean(gate.fn(getSourceValue(stage.a, values), gate.inputs === 2 ? getSourceValue(stage.b, values) : false));
@@ -728,7 +780,8 @@
     }
 
     function circuitExpression() {
-      const expressions = { A: "A", B: "B", "0": "0", "1": "1" };
+      const expressions = { "0": "0", "1": "1" };
+      circuitInputNames().forEach(name => { expressions[name] = name; });
       circuit.forEach(stage => {
         const gate = stage.gate;
         const a = sourceExpression(stage.a, expressions);
@@ -751,7 +804,7 @@
       const sourceName = source => {
         if (source === "0") return "0";
         if (source === "1") return "1";
-        if (source === "A" || source === "B") return source;
+        if (circuitInputNames().includes(source)) return source;
         const index = circuit.findIndex(stage => `G${stage.id}` === source);
         return index < 0 ? source : `G${index + 1}`;
       };
@@ -765,30 +818,35 @@
           <div class="scene-stage"><div class="scene-chip"><strong>${stage.gate}</strong><span>Y = ${Number(stageOutput)}</span></div><span class="scene-pins">${pinValues}</span></div>`;
       }).join("");
       const selectedName = sourceName(outputSource);
+      const inputSignals = circuitInputNames().map(name => signal(name, circuitInputs[name], "")).join('<span class="scene-separator" aria-hidden="true">·</span>');
       $("circuit-scene").innerHTML = `<div class="scene-caption">Gate stages in processing order · pin labels show their selected signal sources</div>
-        <div class="scene-track">${signal("A", circuitInputs.A, "")}<span class="scene-separator" aria-hidden="true">·</span>${signal("B", circuitInputs.B, "")}
+        <div class="scene-track">${inputSignals}
         ${stages}${signal(`Y ${selectedName}`, output, "scene-output")}</div>`;
     }
 
     function updateCircuit() {
-      $("input-a-value").textContent = Number(circuitInputs.A);
-      $("input-b-value").textContent = Number(circuitInputs.B);
-      document.querySelectorAll("[data-circuit-input]").forEach(button => {
-        const key = button.dataset.circuitInput;
-        button.setAttribute("aria-pressed", String(circuitInputs[key]));
-        button.querySelector("strong").textContent = Number(circuitInputs[key]);
+      document.querySelectorAll("#circuit-inputs [data-circuit-input]").forEach(button => {
+        const name = button.dataset.circuitInput;
+        button.setAttribute("aria-pressed", String(circuitInputs[name] === (button.dataset.value === "1")));
       });
-      const result = evaluateCircuit(circuitInputs.A, circuitInputs.B);
+      const result = evaluateCircuit(circuitInputs);
       renderCircuitScene(result.values, result.output);
       $("builder-output").textContent = Number(result.output);
       $("builder-output").classList.toggle("on", result.output);
-      $("builder-output-caption").textContent = `A = ${Number(circuitInputs.A)} · B = ${Number(circuitInputs.B)}`;
+      $("circuit-output-panel").classList.toggle("is-high", result.output);
+      $("builder-output-caption").textContent = circuitInputNames().map(name => `${name} = ${Number(circuitInputs[name])}`).join(" · ");
       $("builder-output-title").textContent = `Output Y = ${Number(result.output)}`;
       $("circuit-formula").textContent = circuitExpression();
-      $("truth-body").innerHTML = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, b]) => {
-        const output = Number(evaluateCircuit(a, b).output);
-        const current = Boolean(a) === circuitInputs.A && Boolean(b) === circuitInputs.B;
-        return `<tr class="${current ? "current" : ""}"><td>${a}</td><td>${b}</td><td>${output}</td></tr>`;
+      const inputNames = circuitInputNames();
+      $("truth-head").innerHTML = `<tr>${inputNames.map(name => `<th scope="col">Input ${name}</th>`).join("")}<th scope="col">Output Y</th></tr>`;
+      const currentRow = inputNames.reduce((row, name) => (row << 1) | Number(circuitInputs[name]), 0);
+      $("truth-body").innerHTML = Array.from({ length: 1 << inputNames.length }, (_, row) => {
+        const values = {};
+        inputNames.forEach((name, index) => {
+          values[name] = Boolean((row >> (inputNames.length - index - 1)) & 1);
+        });
+        const output = Number(evaluateCircuit(values).output);
+        return `<tr class="${row === currentRow ? "current" : ""}">${inputNames.map(name => `<td>${Number(values[name])}</td>`).join("")}<td>${output}</td></tr>`;
       }).join("");
     }
 
@@ -913,7 +971,9 @@
     $("add-gate").addEventListener("click", () => {
       if (circuit.length >= 6) return;
       const previous = circuit[circuit.length - 1];
-      circuit.push({ id: nextGateId++, gate: "AND", a: previous ? `G${previous.id}` : "A", b: "B" });
+      const inputs = circuitInputNames();
+      const secondInput = inputs[Math.min(circuit.length + 1, inputs.length - 1)];
+      circuit.push({ id: nextGateId++, gate: "AND", a: previous ? `G${previous.id}` : inputs[0], b: secondInput });
       outputSource = `G${circuit[circuit.length - 1].id}`;
       renderBuilder();
     });
@@ -921,17 +981,31 @@
       circuit = [{ id: nextGateId++, gate: "AND", a: "A", b: "B" }];
       circuitInputs = { A: false, B: false };
       outputSource = `G${circuit[0].id}`;
+      renderCircuitInputs();
       renderBuilder();
     });
     $("output-source").addEventListener("change", event => {
       outputSource = event.target.value;
       updateCircuit();
     });
-    document.querySelector(".circuit-inputs").addEventListener("click", event => {
+    $("add-input").addEventListener("click", () => {
+      const nextInput = circuitInputLabels.find(name => !Object.prototype.hasOwnProperty.call(circuitInputs, name));
+      if (!nextInput) return;
+      circuitInputs[nextInput] = false;
+      renderCircuitInputs();
+      renderBuilder();
+    });
+    $("circuit-inputs").addEventListener("click", event => {
+      const removeButton = event.target.closest("[data-remove-input]");
+      if (removeButton) {
+        delete circuitInputs[removeButton.dataset.removeInput];
+        renderCircuitInputs();
+        renderBuilder();
+        return;
+      }
       const button = event.target.closest("[data-circuit-input]");
       if (!button) return;
-      const key = button.dataset.circuitInput;
-      circuitInputs[key] = !circuitInputs[key];
+      circuitInputs[button.dataset.circuitInput] = button.dataset.value === "1";
       updateCircuit();
     });
     $("scenario-grid").addEventListener("click", event => {
@@ -961,6 +1035,7 @@
     });
 
     renderGateCards();
+    renderCircuitInputs();
     renderBuilder();
     renderScenarioWorkbench(true);
     filterSearch("");
