@@ -1,0 +1,1674 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="An interactive digital logic virtual lab. Explore logic gates, build circuits, and try real-world scenarios.">
+  <title>Logic Lab — Digital Logic Virtual Lab</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202124;
+      --muted: #5f6368;
+      --line: #dadce0;
+      --surface: #fff;
+      --soft: #f8f9fa;
+      --blue: #1a73e8;
+      --blue-dark: #1558b0;
+      --blue-soft: #e8f0fe;
+      --green: #188038;
+      --green-soft: #e6f4ea;
+      --red: #d93025;
+      --amber: #f9ab00;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 85px; }
+    body { margin: 0; min-width: 0; color: var(--ink); background: var(--surface); }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    .site-header {
+      position: sticky; z-index: 5; top: 0; display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; min-height: 66px; padding: 0 clamp(18px, 5vw, 72px); border-bottom: 1px solid #e8eaed;
+      background: rgba(255,255,255,.96); backdrop-filter: blur(12px);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 17px; font-weight: 650; letter-spacing: -.3px; }
+    .brand-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; color: white; background: var(--blue); font-size: 19px; font-weight: 750; }
+    .top-nav { display: flex; align-items: center; gap: 6px; }
+    .top-nav a { padding: 10px 13px; border-radius: 20px; color: var(--muted); font-size: 13px; font-weight: 550; }
+    .top-nav a:hover, .top-nav a:focus-visible { color: var(--blue); background: var(--blue-soft); outline: none; }
+    .header-pill { padding: 8px 12px; border: 1px solid var(--line); border-radius: 18px; color: var(--muted); white-space: nowrap; font-size: 12px; }
+    .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .hero { display: grid; justify-items: center; padding: 65px 0 34px; text-align: center; }
+    .eyebrow { margin-bottom: 13px; color: var(--blue); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(36px, 6vw, 58px); font-weight: 550; letter-spacing: -2.6px; line-height: 1.08; }
+    .hero p { max-width: 680px; margin: 17px 0 25px; color: var(--muted); font-size: 16px; line-height: 1.65; }
+    .search-wrap { position: relative; width: min(640px, 100%); }
+    .search-icon { position: absolute; top: 50%; left: 18px; transform: translateY(-50%); color: #70757a; font-size: 19px; pointer-events: none; }
+    .search { width: 100%; height: 52px; padding: 0 52px 0 48px; border: 1px solid #dfe1e5; border-radius: 28px; color: var(--ink); background: white; box-shadow: 0 1px 5px #20212422; outline: none; }
+    .search:hover, .search:focus { border-color: transparent; box-shadow: 0 2px 9px #20212435; }
+    .clear-search { position: absolute; top: 50%; right: 12px; width: 34px; height: 34px; transform: translateY(-50%); border: 0; border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; }
+    .clear-search:hover { background: var(--soft); }
+    .search-hint { margin-top: 11px; color: #70757a; font-size: 12px; }
+    .quick-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 22px; }
+    .quick-links a { padding: 9px 14px; border: 1px solid #dadce0; border-radius: 18px; color: #3c4043; font-size: 13px; }
+    .quick-links a:hover { border-color: #c5d7f2; color: var(--blue); background: #f8fbff; }
+    .section { margin: 18px 0 52px; scroll-margin-top: 83px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+    .section-heading h2 { margin: 0; font-size: 24px; font-weight: 550; letter-spacing: -.5px; }
+    .section-heading p { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .count-label { color: var(--muted); white-space: nowrap; font-size: 12px; }
+    .gate-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .gate-card { min-height: 124px; padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: white; transition: border-color .16s, box-shadow .16s, transform .16s; }
+    .gate-card:hover { transform: translateY(-2px); border-color: #c5d7f2; box-shadow: 0 4px 14px #20212412; }
+    .gate-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .gate-card h3 { margin: 0; font-size: 15px; font-weight: 650; }
+    .gate-symbol { color: var(--blue); font: 650 14px ui-monospace, Consolas, monospace; }
+    .gate-card p { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .mini-switches { display: flex; gap: 5px; margin-top: 11px; }
+    .mini-switches span { width: 21px; height: 6px; border-radius: 5px; background: #dfe1e5; }
+    .mini-switches span:last-child { background: #b7d0f7; }
+    .gate-use { margin-top: 10px; padding: 0; border: 0; color: var(--blue); background: transparent; cursor: pointer; font-size: 11px; font-weight: 650; }
+    .gate-use:hover { text-decoration: underline; }
+    .lab-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 16px; align-items: start; }
+    .card { border: 1px solid var(--line); border-radius: 16px; background: white; }
+    .lab-layout > .card { min-width: 0; }
+    .card-pad { padding: 20px; }
+    .card-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 5px; font-size: 17px; font-weight: 600; }
+    .subtle { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .builder-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin: 17px 0 13px; }
+    .primary-btn, .secondary-btn, .text-btn {
+      min-height: 37px; padding: 0 14px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600;
+      transition: background .15s, box-shadow .15s;
+    }
+    .primary-btn { border: 1px solid var(--blue); color: white; background: var(--blue); }
+    .primary-btn:hover { border-color: var(--blue-dark); background: var(--blue-dark); box-shadow: 0 2px 5px #1a73e833; }
+    .secondary-btn { border: 1px solid var(--line); color: #3c4043; background: white; }
+    .secondary-btn:hover { border-color: #aebbd0; background: #f8fafd; }
+    .text-btn { border: 0; color: var(--blue); background: transparent; }
+    .text-btn:hover { background: var(--blue-soft); }
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .workbench-step { margin-top: 20px; }
+    .workbench-step-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .workbench-step-heading h4 { margin: 0; font-size: 14px; font-weight: 650; }
+    .workbench-step-heading p { margin: 4px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .circuit-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 9px; }
+    .circuit-input-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 10px; border: 1px solid #dfe4eb; border-radius: 11px; background: #fbfcfe; }
+    .circuit-input-label { display: flex; min-width: 0; align-items: center; gap: 8px; }
+    .circuit-input-label strong { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 8px; color: var(--blue-dark); background: var(--blue-soft); font: 700 13px ui-monospace, Consolas, monospace; }
+    .circuit-input-label span { color: #3c4043; font-size: 12px; font-weight: 600; }
+    .circuit-input-actions { display: flex; align-items: center; gap: 5px; }
+    .circuit-input-remove { display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; font-size: 17px; }
+    .circuit-input-remove:hover { color: var(--red); background: #fce8e6; }
+    .circuit-input-add { min-height: 36px; padding-inline: 11px; }
+    .circuit-scene { min-width: 0; margin-bottom: 12px; padding: 12px; border: 1px solid #dfe5ee; border-radius: 12px; background: #f5f8fc; }
+    .scene-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .scene-caption { color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .scene-reset { flex: 0 0 auto; padding: 5px 8px; border: 1px solid #d8dee8; border-radius: 6px; color: #3c4043; background: white; cursor: pointer; font-size: 10px; }
+    .scene-reset:disabled { color: #9aa0a6; cursor: not-allowed; }
+    .webgl-stage { position: relative; height: 245px; overflow: hidden; border: 1px solid #dfe5ee; border-radius: 9px; background: radial-gradient(ellipse at 50% 35%, #fff, #e9f0f8 85%); }
+    .webgl-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    .webgl-stage canvas:active { cursor: grabbing; }
+    .webgl-stage.webgl-unavailable canvas, .webgl-stage.webgl-unavailable .webgl-label-layer { display: none; }
+    .webgl-label-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .webgl-wire-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .webgl-wire-layer line { stroke: #53667f; stroke-linecap: round; stroke-width: 4; }
+    .webgl-wire-layer line.is-high { stroke: #188038; stroke-width: 5; }
+    .webgl-wire-layer circle { fill: #34a853; filter: drop-shadow(0 0 4px #34a853); }
+    .webgl-object-label { position: absolute; min-width: 42px; padding: 3px 6px; transform: translate(-50%, -50%); border: 1px solid #d5deeb; border-radius: 5px; color: #25364d; background: #ffffffeb; box-shadow: 0 1px 5px #172b4d24; font: 700 9px ui-monospace, Consolas, monospace; text-align: center; white-space: nowrap; }
+    .webgl-object-label.is-high { border-color: #78bd8a; color: #126b2e; background: #effaf1ed; }
+    .scene-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .scene-legend span { padding: 4px 7px; border: 1px solid #dfe5ee; border-radius: 6px; color: #4a5565; background: white; font: 9px ui-monospace, Consolas, monospace; }
+    .scene-legend .is-high { border-color: #a8d5b3; color: var(--green); background: #f4fbf5; }
+    .scene-fallback { display: none; padding: 20px 12px; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
+    .webgl-unavailable .scene-fallback { display: block; }
+    .circuit-list { display: grid; gap: 8px; }
+    .circuit-row { display: grid; grid-template-columns: 35px minmax(85px, 1fr) minmax(90px, 1fr) minmax(90px, 1fr) 32px; align-items: center; gap: 8px; padding: 10px; border: 1px solid #e8eaed; border-radius: 11px; background: var(--soft); }
+    .step-number { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 50%; color: var(--blue-dark); background: var(--blue-soft); font-size: 11px; font-weight: 700; }
+    .circuit-row select, .output-select { width: 100%; min-width: 0; height: 35px; padding: 0 8px; border: 1px solid #dadce0; border-radius: 6px; color: #3c4043; background: white; font-size: 11px; }
+    .remove-gate { width: 30px; height: 30px; border: 0; border-radius: 50%; color: #70757a; background: transparent; cursor: pointer; font-size: 18px; }
+    .remove-gate:hover { color: var(--red); background: #fce8e6; }
+    .output-select-row { display: flex; align-items: center; gap: 9px; margin-top: 12px; color: var(--muted); font-size: 12px; }
+    .output-select { width: 150px; }
+    .circuit-output { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 16px; border: 2px solid #dfe4eb; border-radius: 13px; background: #f8f9fa; }
+    .circuit-output.is-high { border-color: #a8d5b3; background: #f4fbf5; }
+    .output-copy { display: grid; gap: 4px; }
+    .output-copy strong { font-size: 15px; }
+    .output-copy span { color: var(--muted); font-size: 11px; }
+    .output-badge { display: inline-grid; min-width: 58px; height: 54px; place-items: center; border-radius: 13px; color: #5f6368; background: #e8eaed; font: 750 26px ui-monospace, Consolas, monospace; }
+    .output-badge.on { color: var(--green); background: #d7f0dd; }
+    .output-badge-caption { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; text-align: center; }
+    .formula-line { margin-top: 11px; color: #3c4043; font: 12px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+    .truth-table { width: 100%; border-collapse: collapse; margin-top: 15px; font: 12px ui-monospace, Consolas, monospace; }
+    .truth-table th, .truth-table td { padding: 9px; border-bottom: 1px solid #e8eaed; text-align: center; }
+    .truth-table th { color: var(--muted); font: 600 10px Inter, "Segoe UI", sans-serif; text-transform: uppercase; letter-spacing: .05em; }
+    .truth-table tbody tr.current { color: var(--blue-dark); background: var(--blue-soft); font-weight: 750; }
+    .table-scroll { overflow-x: auto; }
+    .scenario-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .scenario-card { display: flex; flex-direction: column; min-height: 192px; padding: 17px; border: 1px solid var(--line); border-radius: 14px; background: white; transition: border-color .15s, box-shadow .15s; }
+    .scenario-card:hover, .scenario-card.selected { border-color: #a8c7fa; box-shadow: 0 2px 9px #1a73e815; }
+    .scenario-card.selected { background: #fbfdff; }
+    .scenario-icon { display: grid; width: 36px; height: 36px; place-items: center; margin-bottom: 11px; border-radius: 11px; color: var(--blue-dark); background: var(--blue-soft); font-size: 17px; }
+    .scenario-category { margin: -4px 0 6px; color: var(--blue-dark); font-size: 10px; font-weight: 650; }
+    .scenario-card h3 { margin: 0; font-size: 14px; font-weight: 650; }
+    .scenario-card p { flex: 1; margin: 7px 0 13px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .scenario-card button { align-self: flex-start; padding: 0; border: 0; color: var(--blue); background: transparent; cursor: pointer; font-size: 12px; font-weight: 650; }
+    .scenario-heading { align-items: center; }
+    .scenario-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .scenario-filter { min-height: 36px; max-width: 100%; padding: 0 28px 0 10px; border: 1px solid var(--line); border-radius: 7px; color: #3c4043; background: white; font-size: 12px; }
+    .scenario-workbench { display: grid; gap: 17px; margin-top: 14px; padding: 20px; border: 1px solid #d2e3fc; border-radius: 17px; background: linear-gradient(145deg, #f8fbff, #f1f6ff); }
+    .scenario-workbench h3 { margin: 0 0 5px; font-size: 19px; }
+    .scenario-workbench p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .scenario-equation { display: inline-flex; margin-top: 10px; padding: 8px 11px; border: 1px solid #e1e9f5; border-radius: 8px; color: #3c4043; background: #fff; font: 12px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+    .scenario-lab-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr); gap: 14px; align-items: stretch; }
+    .simulation-visual, .scenario-input-panel { min-width: 0; border: 1px solid #dce5f1; border-radius: 14px; background: #fff; }
+    .simulation-board { display: grid; gap: 14px; min-width: 0; }
+    .simulation-visual { display: grid; align-content: center; gap: 12px; min-height: 245px; padding: 16px; overflow: hidden; background-color: #f7faff; background-image: linear-gradient(#dce7f333 1px, transparent 1px), linear-gradient(90deg, #dce7f333 1px, transparent 1px); background-size: 22px 22px; }
+    .simulation-board { display: grid; width: 100%; gap: 8px; }
+    .simulation-board .scene-toolbar { margin: 0; }
+    .simulation-board .webgl-stage { height: 245px; }
+    .simulation-caption { margin: 0; color: var(--muted); font-size: 10px; text-align: center; }
+    .simulation-board-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
+    .simulation-board-heading span:last-child { padding: 4px 7px; border-radius: 10px; color: #70757a; background: #e8eaed; letter-spacing: 0; }
+    .simulation-board-heading .board-live { color: var(--green); background: var(--green-soft); }
+    .simulation-flow { display: grid; grid-template-columns: minmax(74px, .8fr) minmax(28px, .35fr) minmax(105px, 1fr) minmax(28px, .35fr) minmax(66px, .65fr); align-items: center; gap: 5px; min-width: 0; }
+    .sim-input-rack { display: grid; gap: 7px; }
+    .sim-input-node { display: flex; min-width: 0; align-items: center; gap: 7px; padding: 7px 8px; border: 1px solid #dce3ec; border-radius: 9px; background: #fff; box-shadow: 0 2px 0 #e7ebf1; }
+    .sim-input-node strong { display: grid; flex: 0 0 21px; width: 21px; height: 21px; place-items: center; border-radius: 6px; color: #5f6368; background: #eef0f3; font: 700 10px ui-monospace, Consolas, monospace; }
+    .sim-input-node span { overflow: hidden; color: #5f6368; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .sim-input-node.is-high { border-color: #a8c7fa; background: #f5f8ff; }
+    .sim-input-node.is-high strong { color: #fff; background: var(--blue); }
+    .sim-input-node.is-high span { color: var(--blue-dark); }
+    .sim-wire { position: relative; height: 5px; border-radius: 5px; background: #d7e0ed; }
+    .sim-wire.is-high { background: #c9dfce; }
+    .signal-pulse { position: absolute; top: -3px; left: 0; width: 11px; height: 11px; border-radius: 50%; background: #aeb8c6; opacity: .35; }
+    .sim-wire.is-high .signal-pulse { background: #34a853; opacity: 1; box-shadow: 0 0 10px #34a853aa; }
+    .logic-cube-wrap { display: grid; justify-items: center; gap: 12px; padding: 10px 0; }
+    .logic-cube { position: relative; display: grid; width: min(100%, 126px); min-height: 105px; place-content: center; gap: 7px; padding: 13px 8px; border: 1px solid #7598c8; border-radius: 12px; color: #fff; background: linear-gradient(145deg, #6096dc 0%, #3473c5 54%, #1a559f 100%); box-shadow: 0 9px 0 #c5d5e9, 0 15px 19px #24589b2e, inset 0 1px #ffffff80; transform: perspective(480px) rotateY(-13deg) rotateX(6deg); transform-style: preserve-3d; transition: box-shadow .25s, filter .25s; text-align: center; }
+    .logic-cube::before { position: absolute; top: -11px; right: 7px; left: 7px; height: 11px; border: 1px solid #91b1db; border-bottom: 0; border-radius: 8px 8px 0 0; background: linear-gradient(90deg, #83abe0, #5c8fd0); content: ""; transform: skewX(-38deg); transform-origin: bottom; }
+    .logic-cube::after { position: absolute; top: 5px; right: -9px; bottom: 5px; width: 9px; border: 1px solid #174e9e; border-left: 0; border-radius: 0 6px 6px 0; background: linear-gradient(180deg, #225eaa, #143f7b); content: ""; transform: skewY(-12deg); transform-origin: left; }
+    .logic-cube strong { font-size: 14px; letter-spacing: .04em; }
+    .logic-cube small { color: #e3efff; font-size: 8px; font-weight: 650; letter-spacing: .08em; }
+    .logic-gate-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+    .logic-gate-list span { padding: 3px 5px; border: 1px solid #ffffff50; border-radius: 5px; color: #f2f7ff; background: #174e9e55; font: 700 8px ui-monospace, Consolas, monospace; }
+    .sim-output-node { display: grid; min-height: 64px; align-content: center; justify-items: center; gap: 5px; padding: 7px 5px; border: 1px solid #dce3ec; border-radius: 11px; color: #5f6368; background: white; box-shadow: 0 3px 0 #e7ebf1; }
+    .sim-output-light { width: 18px; height: 18px; border: 2px solid #aeb4bc; border-radius: 50%; background: #e8eaed; }
+    .sim-output-node strong { font: 750 11px ui-monospace, Consolas, monospace; }
+    .sim-output-node.is-high { border-color: #a8d5b3; color: var(--green); background: #f4fbf5; }
+    .sim-output-node.is-high .sim-output-light { border-color: #34a853; background: #34a853; box-shadow: 0 0 0 4px #e6f4ea, 0 0 14px #34a85388; }
+    .simulation-board.is-running .signal-pulse { animation: signal-travel .8s ease-out both; }
+    .simulation-board.is-running .simulation-flow > .sim-wire:nth-child(4) .signal-pulse { animation-delay: .35s; }
+    .simulation-board.is-running .sim-input-node.is-high { animation: input-lift .45s ease-out both; }
+    .simulation-board.is-running .sim-input-node:nth-child(2) { animation-delay: .08s; }
+    .simulation-board.is-running .sim-input-node:nth-child(3) { animation-delay: .16s; }
+    .simulation-board.is-running .sim-input-node:nth-child(4) { animation-delay: .24s; }
+    .simulation-board.is-running .logic-cube { animation: gate-activate 1s cubic-bezier(.2,.8,.25,1) both; filter: brightness(1.13); box-shadow: 0 9px 0 #c5d5e9, 0 0 23px #4285f477, inset 0 1px #ffffffa0; }
+    .simulation-board.is-running .sim-output-light { animation: output-pop .55s .45s ease-out both; }
+    @keyframes signal-travel { from { left: 0; opacity: .35; } to { left: calc(100% - 11px); opacity: 1; } }
+    @keyframes output-pop { 0% { transform: scale(.75); } 65% { transform: scale(1.25); } 100% { transform: scale(1); } }
+    @keyframes input-lift { 0% { transform: translateZ(0); } 55% { transform: translateZ(10px) scale(1.04); } 100% { transform: translateZ(0); } }
+    @keyframes gate-activate { 0% { transform: perspective(480px) rotateY(-13deg) rotateX(6deg) translateZ(0); } 45% { transform: perspective(480px) rotateY(8deg) rotateX(-4deg) translateZ(18px); } 75% { transform: perspective(480px) rotateY(-4deg) rotateX(2deg) translateZ(7px); } 100% { transform: perspective(480px) rotateY(-13deg) rotateX(6deg) translateZ(0); } }
+    .simulation-caption { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.4; text-align: center; }
+    .scenario-input-panel { display: grid; align-content: start; gap: 12px; padding: 15px; }
+    .scenario-input-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .scenario-input-heading strong { font-size: 13px; }
+    .scenario-input-heading span { color: var(--muted); font-size: 10px; }
+    .scenario-controls { display: grid; gap: 7px; }
+    .input-setting { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 8px; border: 1px solid #e4e8ee; border-radius: 9px; background: #fbfcfe; }
+    .input-setting-label { display: flex; min-width: 0; align-items: center; gap: 8px; }
+    .input-setting-label strong { display: grid; flex: 0 0 22px; width: 22px; height: 22px; place-items: center; border-radius: 7px; color: var(--blue-dark); background: var(--blue-soft); font: 700 10px ui-monospace, Consolas, monospace; }
+    .input-setting-label span { color: #3c4043; font-size: 11px; line-height: 1.3; }
+    .input-choice-group { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid #e1e5eb; border-radius: 8px; background: #f1f3f4; }
+    .input-choice { min-width: 43px; min-height: 34px; padding: 0 7px; border: 1px solid transparent; border-radius: 6px; color: #5f6368; background: transparent; cursor: pointer; font-size: 10px; font-weight: 650; }
+    .input-choice[aria-pressed="true"][data-value="1"] { border-color: #a8d5b3; color: var(--green); background: #fff; box-shadow: 0 1px 3px #20212418; }
+    .input-choice[aria-pressed="true"][data-value="0"] { border-color: #cbd0d7; color: #3c4043; background: #fff; box-shadow: 0 1px 3px #20212418; }
+    .run-simulation { width: 100%; min-height: 42px; }
+    .scenario-output-panel { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #dce5f1; border-radius: 12px; background: #fff; }
+    .scenario-output-panel .sim-output-light { flex: 0 0 20px; width: 20px; height: 20px; }
+    .scenario-output-copy { display: grid; gap: 3px; }
+    .scenario-output-copy strong { font-size: 13px; }
+    .scenario-output-copy span { color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .note { margin-top: 14px; padding: 12px 14px; border-left: 3px solid var(--amber); border-radius: 4px; color: #5f6368; background: #fff8e1; font-size: 11px; line-height: 1.5; }
+    .empty-state { display: none; padding: 22px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); text-align: center; font-size: 13px; }
+    .empty-state.visible { display: block; }
+    .footer { margin-top: 55px; padding: 24px 15px; border-top: 1px solid #e8eaed; color: var(--muted); text-align: center; font-size: 11px; line-height: 1.6; }
+    .footer strong { color: #3c4043; }
+    @media (max-width: 820px) {
+      .site-header { padding-inline: 20px; }
+      .header-pill { display: none; }
+      .gate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lab-layout { grid-template-columns: minmax(0, 1fr); }
+      .scenario-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      html { scroll-padding-top: 72px; }
+      .site-header { min-height: 58px; gap: 8px; padding-inline: 13px; }
+      .brand { gap: 7px; font-size: 15px; }
+      .brand-icon { width: 30px; height: 30px; }
+      .top-nav { gap: 0; }
+      .top-nav a { display: flex; min-height: 44px; align-items: center; padding: 0 7px; font-size: 11px; }
+      .page { width: min(100% - 26px, 1120px); }
+      .hero { padding: 43px 0 25px; }
+      h1 { letter-spacing: -1.6px; }
+      .hero p { font-size: 14px; }
+      .section { margin-bottom: 38px; }
+      .section-heading h2 { font-size: 21px; }
+      .section-heading p { font-size: 12px; }
+      .gate-grid { gap: 8px; }
+      .gate-card { min-height: 123px; padding: 12px; }
+      .gate-card h3 { font-size: 13px; }
+      .gate-card p { font-size: 11px; }
+      .card-pad { padding: 15px; }
+      .quick-links a { display: inline-flex; min-height: 44px; align-items: center; }
+      .clear-search { width: 40px; height: 40px; }
+      .gate-use, .scenario-card button { display: inline-flex; min-height: 44px; align-items: center; }
+      .builder-tools button, .circuit-input-add { min-height: 44px; }
+      .circuit-inputs { grid-template-columns: 1fr; }
+      .circuit-input-card { min-height: 58px; }
+      .workbench-step-heading { align-items: flex-start; }
+      .circuit-row { min-width: 0; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr); gap: 7px; padding: 9px 7px; }
+      .circuit-row > .step-number { grid-column: 1; grid-row: 1 / span 2; align-self: center; width: 25px; height: 25px; }
+      .circuit-row > select[data-gate-type] { grid-column: 2; grid-row: 1; height: 44px; padding-inline: 6px; font-size: 11px; }
+      .circuit-row > select[data-source="a"] { grid-column: 2; grid-row: 2; height: 44px; padding-inline: 7px; font-size: 11px; }
+      .circuit-row > select[data-source="b"] { grid-column: 3; grid-row: 2; height: 44px; padding-inline: 7px; font-size: 11px; }
+      .circuit-row > span.subtle { grid-column: 3; grid-row: 2; align-self: center; justify-self: center; }
+      .circuit-row > .remove-gate { grid-column: 3; grid-row: 1; justify-self: end; width: 38px; height: 38px; }
+      .scenario-grid { grid-template-columns: 1fr; }
+      .scenario-card { min-height: 160px; }
+      .scenario-lab-layout { grid-template-columns: minmax(0, 1fr); }
+      .simulation-visual { min-height: 220px; padding: 13px 9px; }
+      .webgl-stage, .simulation-board .webgl-stage { height: 210px; }
+      .simulation-flow { grid-template-columns: minmax(65px, .8fr) minmax(18px, .25fr) minmax(92px, 1fr) minmax(18px, .25fr) minmax(58px, .6fr); gap: 3px; }
+      .sim-input-node { gap: 4px; padding: 6px 5px; }
+      .sim-input-node span { font-size: 8px; }
+      .logic-cube { min-height: 91px; padding-inline: 5px; }
+      .logic-cube strong { font-size: 12px; }
+      .scenario-workbench { padding: 14px; }
+      .output-select-row { align-items: flex-start; flex-direction: column; }
+      .scenario-heading { align-items: flex-start; flex-direction: column; }
+      .scenario-tools { width: 100%; justify-content: space-between; }
+      .scenario-filter { flex: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .simulation-board.is-running .signal-pulse, .simulation-board.is-running .sim-input-node, .simulation-board.is-running .logic-cube, .simulation-board.is-running .sim-output-light { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Logic Lab home"><span class="brand-icon" aria-hidden="true">∧</span><span>Logic Lab</span></a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="#gates">Explore</a>
+      <a href="#builder">Build</a>
+      <a href="#applications">Applications</a>
+    </nav>
+    <span class="header-pill">Interactive virtual lab</span>
+  </header>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">Digital electronics · Virtual lab</div>
+      <h1 id="page-title">Learn logic by doing.</h1>
+      <p>Explore the building blocks behind everyday technology. Switch inputs, combine gates, and see how a circuit makes a decision.</p>
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <label class="sr-only" for="lab-search">Search gates and applications</label>
+        <input class="search" id="lab-search" type="search" placeholder="Search gates or applications (try “car” or “XOR”)">
+        <button class="clear-search" id="clear-search" type="button" aria-label="Clear search" title="Clear search">×</button>
+      </div>
+      <div class="search-hint">Try a gate name, or find a practical example such as an air conditioner.</div>
+      <div class="quick-links" aria-label="Quick links">
+        <a href="#gates">Explore gates</a><a href="#builder">Open circuit builder</a><a href="#applications">Try real-world examples</a>
+      </div>
+    </section>
+
+    <section class="section" id="gates" aria-labelledby="gates-title">
+      <div class="section-heading">
+        <div><h2 id="gates-title">Gate library</h2><p>Eight essential logic gates, from simple NOT to the universal NAND and NOR.</p></div>
+        <span class="count-label" id="gate-count">8 gates</span>
+      </div>
+      <div class="gate-grid" id="gate-grid"></div>
+      <div class="empty-state" id="gate-empty">No gates match your search. Try “AND”, “invert”, or “compare”.</div>
+    </section>
+
+    <section class="section" id="builder" aria-labelledby="builder-title">
+      <div class="section-heading">
+        <div><h2 id="builder-title">Circuit workbench</h2><p>Swap gates, chain them together, and test the output as you change inputs.</p></div>
+      </div>
+      <div class="lab-layout">
+        <section class="card card-pad" aria-labelledby="builder-card-title">
+          <h3 class="card-title" id="builder-card-title">Build a logic circuit</h3>
+          <p class="subtle">Follow the steps: set each input, connect the gates, then read the result at Output Y.</p>
+          <section class="workbench-step" aria-labelledby="input-step-title">
+            <div class="workbench-step-heading">
+              <div><h4 id="input-step-title">1. Set the inputs</h4><p>Choose 0 (Off) or 1 (On) for each input.</p></div>
+              <button class="secondary-btn circuit-input-add" id="add-input" type="button">＋ Add input</button>
+            </div>
+            <div class="circuit-inputs" id="circuit-inputs" role="group" aria-label="Circuit input values"></div>
+          </section>
+          <section class="workbench-step" aria-labelledby="gate-step-title">
+            <div class="workbench-step-heading">
+              <div><h4 id="gate-step-title">2. Choose and connect gates</h4><p>Each gate can use any input or an earlier gate’s output.</p></div>
+              <div class="builder-tools" style="margin:0">
+                <button class="primary-btn" id="add-gate" type="button">＋ Add a gate</button>
+                <button class="secondary-btn" id="reset-circuit" type="button">Reset</button>
+              </div>
+            </div>
+            <div class="circuit-list" id="circuit-list" aria-label="Circuit gate stages"></div>
+            <div class="circuit-scene" id="circuit-scene" role="region" aria-label="Interactive 3D circuit scene"></div>
+          </section>
+          <section class="workbench-step" aria-labelledby="output-step-title">
+            <div class="workbench-step-heading">
+              <div><h4 id="output-step-title">3. Read the output</h4><p>The output updates automatically when an input or gate changes.</p></div>
+              <label class="output-select-row" for="output-source">Output comes from
+                <select class="output-select" id="output-source"></select>
+              </label>
+            </div>
+            <div class="circuit-output" id="circuit-output-panel" aria-live="polite">
+              <div class="output-copy"><strong id="builder-output-title">Output Y = 0</strong><span id="builder-output-caption">Set the inputs to see the result.</span></div>
+              <div><span class="output-badge" id="builder-output">0</span><span class="output-badge-caption">Y value</span></div>
+            </div>
+            <div class="formula-line" id="circuit-formula" aria-label="Circuit expression"></div>
+          </section>
+        </section>
+
+        <section class="card card-pad" aria-labelledby="truth-title">
+          <h3 class="card-title" id="truth-title">Live truth table</h3>
+          <p class="subtle">Input columns update when you add inputs. The highlighted row matches your current values.</p>
+          <div class="table-scroll">
+            <table class="truth-table" aria-label="Truth table for the built circuit">
+              <thead id="truth-head"></thead>
+              <tbody id="truth-body"></tbody>
+            </table>
+          </div>
+          <div class="note"><strong>Learning tip:</strong> Use NAND-only or NOR-only stages to see how universal gates can recreate other logic functions.</div>
+        </section>
+      </div>
+    </section>
+
+    <section class="section" id="applications" aria-labelledby="applications-title">
+      <div class="section-heading scenario-heading">
+        <div><h2 id="applications-title">Real-world application simulations</h2><p>Explore all eight basic gates and common combinations across transport, appliances, safety, utilities, industry, and computing.</p></div>
+        <div class="scenario-tools">
+          <span class="count-label" id="simulation-count">49 simulations</span>
+          <label class="sr-only" for="scenario-category">Filter simulations by application area</label>
+          <select class="scenario-filter" id="scenario-category" aria-label="Filter simulations by application area">
+            <option value="">All application areas</option>
+          </select>
+        </div>
+      </div>
+      <div class="scenario-grid" id="scenario-grid"></div>
+      <div class="empty-state" id="scenario-empty">No applications match that search. Try “AC”, “fridge”, or “elevator”.</div>
+      <section class="scenario-workbench" id="scenario-workbench" aria-labelledby="scenario-title">
+        <div class="scenario-intro">
+          <h3 id="scenario-title"></h3>
+          <p id="scenario-description"></p>
+          <div class="scenario-equation" id="scenario-equation"></div>
+        </div>
+        <div class="scenario-lab-layout">
+          <div class="simulation-visual" id="simulation-visual" role="region" aria-label="Interactive 3D application simulation"></div>
+          <section class="scenario-input-panel" aria-label="Simulation input controls">
+            <div class="scenario-input-heading"><strong>Set the input signals</strong><span id="scenario-input-count"></span></div>
+            <div class="scenario-controls" id="scenario-controls"></div>
+            <button class="primary-btn run-simulation" id="run-simulation" type="button">▶ Run simulation</button>
+          </section>
+        </div>
+        <div class="scenario-output-panel" aria-live="polite">
+          <span class="sim-output-light" id="scenario-output-light" aria-hidden="true"></span>
+          <div class="scenario-output-copy">
+            <strong id="scenario-result-title"></strong>
+            <span id="scenario-result-text"></span>
+          </div>
+        </div>
+      </section>
+      <div class="note">The examples cover all eight basic gates and common combinations; real-world uses are illustrative, not an exhaustive list. These simplified Boolean models are not real vehicle, medical, appliance, building, or industrial control designs. Real systems need appropriate sensors, timing, diagnostics, redundancy, and certified safety engineering.</div>
+    </section>
+  </main>
+
+  <footer class="footer"><strong>Logic Lab</strong> · A learning tool for digital logic.<br>Illustrative logic levels only; real hardware thresholds and safety behavior depend on the specific device and system.</footer>
+
+  <script>
+    const gates = {
+      AND: { inputs: 2, symbol: "A · B", description: "Both inputs must be 1.", fn: (a, b) => a && b },
+      OR: { inputs: 2, symbol: "A + B", description: "At least one input must be 1.", fn: (a, b) => a || b },
+      NOT: { inputs: 1, symbol: "¬A", description: "Inverts a single input.", fn: a => !a },
+      NAND: { inputs: 2, symbol: "¬(A · B)", description: "AND followed by inversion.", fn: (a, b) => !(a && b) },
+      NOR: { inputs: 2, symbol: "¬(A + B)", description: "OR followed by inversion.", fn: (a, b) => !(a || b) },
+      XOR: { inputs: 2, symbol: "A ⊕ B", description: "1 when the inputs differ.", fn: (a, b) => a !== b },
+      XNOR: { inputs: 2, symbol: "¬(A ⊕ B)", description: "1 when the inputs match.", fn: (a, b) => a === b },
+      BUFFER: { inputs: 1, symbol: "A", description: "Repeats its input unchanged.", fn: a => a }
+    };
+    const gateEntries = Object.entries(gates);
+    const gateCards = [
+      ["AND", "Machine interlocks often require multiple conditions."],
+      ["OR", "Combine alternative triggers, such as independent alarms."],
+      ["NOT", "Invert a signal for active-low controls."],
+      ["NAND", "A universal building block for digital circuits."],
+      ["NOR", "A universal gate that can build any Boolean function."],
+      ["XOR", "Used in binary addition and parity checks."],
+      ["XNOR", "Compare two bits for equality."],
+      ["BUFFER", "Pass a logic value through without inversion."]
+    ];
+    const scenarios = [
+      {
+        id: "car", category: "Vehicles & transport", icon: "🚘", title: "Car start permissive",
+        description: "A simplified start-enable example: ignition is on, the brake is pressed, and the gear is in Park or Neutral.",
+        labels: ["Ignition on", "Brake pressed", "Gear in Park", "Gear in Neutral"],
+        demoInputs: [true, true, true, false],
+        equation: "Start enable = ignition ∧ brake ∧ (park ∨ neutral)",
+        evaluate: x => x[0] && x[1] && (x[2] || x[3]),
+        on: "Start permissive is true", off: "Start is not permitted"
+      },
+      {
+        id: "ac", category: "Home & appliances", icon: "❄", title: "Air conditioner cooling",
+        description: "Cooling is requested only when the system is enabled and the room is warmer than the thermostat setpoint.",
+        labels: ["AC enabled", "Room above setpoint"],
+        demoInputs: [true, true],
+        equation: "Cooling = enabled ∧ room_warm",
+        evaluate: x => x[0] && x[1],
+        on: "Cooling request is active", off: "Cooling request is off"
+      },
+      {
+        id: "lights", category: "Vehicles & transport", icon: "💡", title: "Automatic headlights",
+        description: "A basic lighting rule turns the lights on when it is dark or the wipers are active.",
+        labels: ["It is dark", "Wipers active"],
+        demoInputs: [true, false],
+        equation: "Headlights = dark ∨ wipers",
+        evaluate: x => x[0] || x[1],
+        on: "Headlights are requested", off: "Headlights are not requested"
+      },
+      {
+        id: "fridge", category: "Home & appliances", icon: "▣", title: "Refrigerator door alert",
+        description: "An alert sounds if the door remains open after a delay has elapsed.",
+        labels: ["Door open", "Delay elapsed"],
+        demoInputs: [true, true],
+        equation: "Alert = door_open ∧ delay_elapsed",
+        evaluate: x => x[0] && x[1],
+        on: "Door alert is active", off: "No door alert"
+      },
+      {
+        id: "elevator", category: "Vehicles & transport", icon: "⇧", title: "Elevator move request",
+        description: "A simplified permission requires a valid request, closed doors, and a healthy safety circuit.",
+        labels: ["Request valid", "Doors closed", "Safety circuit OK"],
+        demoInputs: [true, true, true],
+        equation: "Move = request ∧ doors_closed ∧ safety_ok",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Move permission is true", off: "Move permission is false"
+      },
+      {
+        id: "washer", category: "Home & appliances", icon: "◉", title: "Washing machine start",
+        description: "A basic start condition requires a start command, a locked door, and water ready.",
+        labels: ["Start pressed", "Door locked", "Water ready"],
+        demoInputs: [true, true, true],
+        equation: "Run = start ∧ door_locked ∧ water_ready",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Run permission is true", off: "Run permission is false"
+      },
+      {
+        id: "seatbelt", category: "Vehicles & transport", icon: "🚗", title: "Seat-belt reminder",
+        description: "A reminder is requested when the vehicle is on and the belt is not fastened.",
+        labels: ["Vehicle on", "Belt fastened"],
+        demoInputs: [true, false],
+        equation: "Reminder = vehicle_on ∧ ¬belt_fastened",
+        evaluate: x => x[0] && !x[1],
+        on: "Seat-belt reminder is active", off: "No reminder is needed"
+      },
+      {
+        id: "ev-charge", category: "Vehicles & transport", icon: "🔌", title: "Electric vehicle charge interlock",
+        description: "A simplified charge request needs a connected plug, a parked vehicle, and a ready charger.",
+        labels: ["Plug connected", "Vehicle parked", "Charger ready"],
+        demoInputs: [true, true, true],
+        equation: "Charge = plug ∧ parked ∧ charger_ready",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Charge request is enabled", off: "Charging is not enabled"
+      },
+      {
+        id: "streetlight", category: "Industry & utilities", icon: "🌙", title: "Automatic streetlight",
+        description: "A light turns on in darkness when its control circuit is enabled.",
+        labels: ["It is dark", "Control enabled"],
+        demoInputs: [true, true],
+        equation: "Lamp = dark ∧ enabled",
+        evaluate: x => x[0] && x[1],
+        on: "Streetlight is requested on", off: "Streetlight remains off"
+      },
+      {
+        id: "room-lights", category: "Home & appliances", icon: "💡", title: "Smart room lighting",
+        description: "Lights turn on for a manual override or when a room is occupied and dark.",
+        labels: ["Room occupied", "It is dark", "Manual override"],
+        demoInputs: [true, true, false],
+        equation: "Light = manual ∨ (occupied ∧ dark)",
+        evaluate: x => x[2] || (x[0] && x[1]),
+        on: "Room light is requested on", off: "Room light is off"
+      },
+      {
+        id: "smart-lock", category: "Safety & security", icon: "🔒", title: "Smart door unlock",
+        description: "An unlock request requires a valid credential, a closed door, and no lockdown.",
+        labels: ["Credential valid", "Door closed", "Lockdown active"],
+        demoInputs: [true, true, false],
+        equation: "Unlock = valid ∧ closed ∧ ¬lockdown",
+        evaluate: x => x[0] && x[1] && !x[2],
+        on: "Unlock request is permitted", off: "Door remains locked"
+      },
+      {
+        id: "intrusion", category: "Safety & security", icon: "🚨", title: "Home intrusion alarm",
+        description: "An alarm is triggered by a panic switch or an opened entry while the system is armed.",
+        labels: ["System armed", "Door open", "Window open", "Panic switch"],
+        demoInputs: [true, true, false, false],
+        equation: "Alarm = panic ∨ (armed ∧ (door_open ∨ window_open))",
+        evaluate: x => x[3] || (x[0] && (x[1] || x[2])),
+        on: "Alarm is active", off: "Alarm is inactive"
+      },
+      {
+        id: "fire-alarm", category: "Safety & security", icon: "🔥", title: "Smoke and heat alarm",
+        description: "A simple alarm output activates when either a smoke or heat input is detected.",
+        labels: ["Smoke detected", "High heat detected"],
+        demoInputs: [true, false],
+        equation: "Alarm = smoke ∨ heat",
+        evaluate: x => x[0] || x[1],
+        on: "Fire-warning output is active", off: "No warning input is detected"
+      },
+      {
+        id: "microwave", category: "Home & appliances", icon: "▣", title: "Microwave start interlock",
+        description: "A simplified start request needs power, a closed door, and a start command.",
+        labels: ["Power available", "Door closed", "Start pressed"],
+        demoInputs: [true, true, true],
+        equation: "Run = power ∧ door_closed ∧ start",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Run request is permitted", off: "Run request is blocked"
+      },
+      {
+        id: "dishwasher", category: "Home & appliances", icon: "◉", title: "Dishwasher start",
+        description: "The cycle can be requested when start is pressed, the door is latched, and water is ready.",
+        labels: ["Start pressed", "Door latched", "Water ready"],
+        demoInputs: [true, true, true],
+        equation: "Cycle = start ∧ door_latched ∧ water_ready",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Cycle request is enabled", off: "Cycle request is waiting"
+      },
+      {
+        id: "garage", category: "Home & appliances", icon: "🚪", title: "Garage door safety",
+        description: "A movement request is allowed only while the beam is clear and the safety sensor is healthy.",
+        labels: ["Move requested", "Beam clear", "Safety sensor OK"],
+        demoInputs: [true, true, true],
+        equation: "Move = request ∧ beam_clear ∧ sensor_ok",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Movement request is permitted", off: "Movement is blocked"
+      },
+      {
+        id: "crosswalk", category: "Vehicles & transport", icon: "🚦", title: "Pedestrian crossing request",
+        description: "A simplified walk signal is requested after a button press when the vehicle signal is stopped.",
+        labels: ["Crossing button pressed", "Vehicle signal stopped"],
+        demoInputs: [true, true],
+        equation: "Walk = button ∧ vehicles_stopped",
+        evaluate: x => x[0] && x[1],
+        on: "Walk request is enabled", off: "Walk request is not enabled"
+      },
+      {
+        id: "parking", category: "Vehicles & transport", icon: "🅿", title: "Parking barrier",
+        description: "A barrier opens when a valid ticket is present, a vehicle is detected, and the exit path is clear.",
+        labels: ["Valid ticket", "Vehicle detected", "Exit clear"],
+        demoInputs: [true, true, true],
+        equation: "Open = ticket ∧ vehicle ∧ exit_clear",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Barrier-open request is active", off: "Barrier stays closed"
+      },
+      {
+        id: "conveyor", category: "Industry & utilities", icon: "⚙", title: "Conveyor safety interlock",
+        description: "A conveyor run request needs a closed guard and a healthy motor-status input.",
+        labels: ["Run requested", "Guard closed", "Motor healthy"],
+        demoInputs: [true, true, true],
+        equation: "Run = request ∧ guard_closed ∧ motor_ok",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Run permission is true", off: "Run permission is false"
+      },
+      {
+        id: "tank-pump", category: "Industry & utilities", icon: "💧", title: "Water tank pump",
+        description: "A pump is requested when the tank is low, power is available, and maintenance mode is off.",
+        labels: ["Tank level low", "Power available", "Maintenance mode"],
+        demoInputs: [true, true, false],
+        equation: "Pump = low ∧ power ∧ ¬maintenance",
+        evaluate: x => x[0] && x[1] && !x[2],
+        on: "Pump request is active", off: "Pump remains off"
+      },
+      {
+        id: "irrigation", category: "Industry & utilities", icon: "🌱", title: "Automatic irrigation",
+        description: "Watering is requested when the system is enabled, soil is dry, and rain is not detected.",
+        labels: ["System enabled", "Soil dry", "Rain detected"],
+        demoInputs: [true, true, false],
+        equation: "Water = enabled ∧ dry ∧ ¬rain",
+        evaluate: x => x[0] && x[1] && !x[2],
+        on: "Watering request is active", off: "Watering is off"
+      },
+      {
+        id: "ups", category: "Industry & utilities", icon: "🔋", title: "UPS backup power",
+        description: "A backup supply is requested when mains power fails and the battery is healthy.",
+        labels: ["Mains failure", "Battery healthy"],
+        demoInputs: [true, true],
+        equation: "Backup = mains_fail ∧ battery_ok",
+        evaluate: x => x[0] && x[1],
+        on: "Backup output is requested", off: "Backup output is not requested"
+      },
+      {
+        id: "oxygen-alarm", category: "Safety & security", icon: "🩺", title: "Oxygen monitor warning",
+        description: "A warning output activates for a low-oxygen reading or a sensor-fault input.",
+        labels: ["Oxygen level low", "Sensor fault"],
+        demoInputs: [true, false],
+        equation: "Warning = low_oxygen ∨ sensor_fault",
+        evaluate: x => x[0] || x[1],
+        on: "Warning output is active", off: "No warning input is present"
+      },
+      {
+        id: "parity", category: "Computing", icon: "⌨", title: "Digital parity error detector",
+        description: "For two data bits and an even-parity bit, an error is flagged when the received parity differs from the expected XOR.",
+        labels: ["Data bit 1", "Data bit 2", "Received parity bit"],
+        demoInputs: [true, false, false],
+        equation: "Error = received_parity ⊕ data1 ⊕ data2",
+        evaluate: x => x[2] !== (x[0] !== x[1]),
+        on: "Parity mismatch detected", off: "Parity check passes"
+      },
+      {
+        id: "water-leak", category: "Home & appliances", icon: "💧", title: "Home water-leak alert",
+        description: "A leak warning is sent when the leak sensor activates while monitoring is enabled.",
+        labels: ["Leak detected", "Monitoring enabled"],
+        demoInputs: [true, true],
+        equation: "Alert = leak ∧ monitoring",
+        evaluate: x => x[0] && x[1],
+        on: "Leak alert is active", off: "No leak alert"
+      },
+      {
+        id: "faucet", category: "Home & appliances", icon: "🚰", title: "Touchless faucet",
+        description: "Water is requested when hands are detected and the water supply is enabled.",
+        labels: ["Hands detected", "Water supply enabled"],
+        demoInputs: [true, true],
+        equation: "Flow = hands ∧ supply_enabled",
+        evaluate: x => x[0] && x[1],
+        on: "Water-flow request is active", off: "Water flow is off"
+      },
+      {
+        id: "fridge-cooling", category: "Home & appliances", icon: "❄", title: "Refrigerator cooling request",
+        description: "A simplified compressor request needs cooling enabled, a warm compartment, and a closed door.",
+        labels: ["Cooling enabled", "Temperature above target", "Door closed"],
+        demoInputs: [true, true, true],
+        equation: "Cool = enabled ∧ warm ∧ door_closed",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Cooling request is active", off: "Cooling request is off"
+      },
+      {
+        id: "solar-garden-light", category: "Home & appliances", icon: "☀", title: "Solar garden light",
+        description: "A garden lamp turns on when it is dark and its rechargeable battery is ready.",
+        labels: ["Dark outside", "Battery charged"],
+        demoInputs: [true, true],
+        equation: "Light = dark ∧ battery_charged",
+        evaluate: x => x[0] && x[1],
+        on: "Garden light is on", off: "Garden light is off"
+      },
+      {
+        id: "pet-feeder", category: "Home & appliances", icon: "🐾", title: "Automatic pet feeder",
+        description: "A portion is requested when feeding time arrives, food is available, and the lid sensor is clear.",
+        labels: ["Meal time", "Food available", "Lid sensor clear"],
+        demoInputs: [true, true, true],
+        equation: "Dispense = meal_time ∧ food_available ∧ lid_clear",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "A feeding portion is requested", off: "Feeding is waiting"
+      },
+      {
+        id: "rain-window", category: "Home & appliances", icon: "🌧", title: "Rain-sensing window alert",
+        description: "A close-window alert is raised when rain is detected while the window is open and monitoring is enabled.",
+        labels: ["Rain detected", "Window open", "Monitoring enabled"],
+        demoInputs: [true, true, true],
+        equation: "Alert = rain ∧ window_open ∧ monitoring",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Close-window alert is active", off: "No close-window alert"
+      },
+      {
+        id: "thermostat-fan", category: "Home & appliances", icon: "🌀", title: "Room ventilation fan",
+        description: "A fan request needs a warm room and an enabled fan, and pauses when a window is open.",
+        labels: ["Room above target", "Fan enabled", "Window open"],
+        demoInputs: [true, true, false],
+        equation: "Fan = warm ∧ enabled ∧ ¬window_open",
+        evaluate: x => x[0] && x[1] && !x[2],
+        on: "Ventilation fan is requested", off: "Ventilation fan is off"
+      },
+      {
+        id: "printer-ready", category: "Computing", icon: "🖨", title: "Printer ready indicator",
+        description: "The ready light turns on when the printer has power, paper, a closed cover, and no jam.",
+        labels: ["Power on", "Paper loaded", "Cover closed", "No paper jam"],
+        demoInputs: [true, true, true, true],
+        equation: "Ready = power ∧ paper ∧ cover_closed ∧ no_jam",
+        evaluate: x => x[0] && x[1] && x[2] && x[3],
+        on: "Printer is ready", off: "Printer needs attention"
+      },
+      {
+        id: "laptop-sleep", category: "Computing", icon: "💻", title: "Laptop sleep request",
+        description: "A simplified sleep request follows a closed lid and idle timeout, unless presentation mode is active.",
+        labels: ["Lid closed", "Idle timeout", "Presentation mode"],
+        demoInputs: [true, true, false],
+        equation: "Sleep = lid_closed ∧ idle ∧ ¬presentation",
+        evaluate: x => x[0] && x[1] && !x[2],
+        on: "Sleep mode is requested", off: "Laptop stays awake"
+      },
+      {
+        id: "memory-write", category: "Computing", icon: "▦", title: "Memory write enable",
+        description: "A simplified memory write signal requires the chip and write request, and is blocked by write protection.",
+        labels: ["Memory selected", "Write requested", "Write protected"],
+        demoInputs: [true, true, false],
+        equation: "Write = selected ∧ requested ∧ ¬protected",
+        evaluate: x => x[0] && x[1] && !x[2],
+        on: "Write enable is active", off: "Write is blocked"
+      },
+      {
+        id: "solar-charge", category: "Industry & utilities", icon: "🔆", title: "Solar battery charging request",
+        description: "Charging is requested when sunlight is available, the battery needs charge, and the battery is healthy.",
+        labels: ["Sun available", "Battery needs charge", "Battery healthy"],
+        demoInputs: [true, true, true],
+        equation: "Charge = sun ∧ needs_charge ∧ battery_ok",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Solar charging is requested", off: "Solar charging is not requested"
+      },
+      {
+        id: "water-refill", category: "Industry & utilities", icon: "🚰", title: "Water reservoir refill",
+        description: "A refill request is made when the reservoir is low and supply is available, except during maintenance.",
+        labels: ["Reservoir low", "Water supply available", "Maintenance mode"],
+        demoInputs: [true, true, false],
+        equation: "Refill = low ∧ supply ∧ ¬maintenance",
+        evaluate: x => x[0] && x[1] && !x[2],
+        on: "Refill request is active", off: "Refill is paused"
+      },
+      {
+        id: "bicycle-brake-light", category: "Vehicles & transport", icon: "🚲", title: "Bicycle brake light",
+        description: "A smart rear light brightens when braking in automatic mode and the battery is charged.",
+        labels: ["Brake pressed", "Battery charged", "Automatic mode"],
+        demoInputs: [true, true, true],
+        equation: "Brake light = braking ∧ battery_ok ∧ auto_mode",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Bright brake-light output is active", off: "Brake light stays at its normal setting"
+      },
+      {
+        id: "nand-access-alert", category: "Safety & security", icon: "🔐", title: "NAND access alert",
+        description: "An alert is requested unless both the door and the credential checks are valid.",
+        labels: ["Door secure", "Credential valid"],
+        demoInputs: [true, false],
+        equation: "Alert = ¬(door_secure ∧ credential_valid)",
+        gateTypes: ["NAND"],
+        evaluate: x => !(x[0] && x[1]),
+        on: "The access alert is active", off: "Both checks pass; no alert is requested"
+      },
+      {
+        id: "nor-all-clear", category: "Safety & security", icon: "🟢", title: "NOR all-clear indicator",
+        description: "A standby indicator turns on only when neither alarm nor fault is present.",
+        labels: ["Alarm present", "System fault"],
+        demoInputs: [false, false],
+        equation: "All-clear = ¬(alarm ∨ fault)",
+        gateTypes: ["NOR"],
+        evaluate: x => !(x[0] || x[1]),
+        on: "All-clear indicator is on", off: "Alarm or fault prevents the all-clear"
+      },
+      {
+        id: "xnor-sensor-agreement", category: "Industry & utilities", icon: "⚖️", title: "XNOR sensor agreement",
+        description: "Two independent digital sensors agree when both report the same state.",
+        labels: ["Sensor A state", "Sensor B state"],
+        demoInputs: [true, true],
+        equation: "Agree = A ≡ B",
+        gateTypes: ["XNOR"],
+        evaluate: x => x[0] === x[1],
+        on: "Sensor readings agree", off: "Sensor readings disagree"
+      },
+      {
+        id: "buffer-signal-repeater", category: "Computing", icon: "📡", title: "Buffer signal repeater",
+        description: "A buffer reproduces a valid controller signal for a downstream indicator or logic stage.",
+        labels: ["Controller signal"],
+        demoInputs: [true],
+        equation: "Output = Input",
+        gateTypes: ["BUFFER"],
+        evaluate: x => x[0],
+        on: "The signal is passed through", off: "No active signal to repeat"
+      },
+      {
+        id: "half-adder-sum", category: "Computing", icon: "➕", title: "Half-adder: sum bit",
+        description: "The XOR stage produces the sum bit for two binary inputs; see the matching carry example too.",
+        labels: ["Bit A", "Bit B"],
+        demoInputs: [true, false],
+        equation: "Sum = A ⊕ B",
+        gateTypes: ["XOR"],
+        evaluate: x => x[0] !== x[1],
+        on: "Sum bit is 1", off: "Sum bit is 0"
+      },
+      {
+        id: "half-adder-carry", category: "Computing", icon: "↗", title: "Half-adder: carry bit",
+        description: "The AND stage produces a carry only when both input bits are 1.",
+        labels: ["Bit A", "Bit B"],
+        demoInputs: [true, true],
+        equation: "Carry = A ∧ B",
+        gateTypes: ["AND"],
+        evaluate: x => x[0] && x[1],
+        on: "Carry bit is 1", off: "Carry bit is 0"
+      },
+      {
+        id: "full-adder-sum", category: "Computing", icon: "∑", title: "Full-adder: sum bit",
+        description: "Two XOR stages combine two data bits and an incoming carry to produce the sum bit.",
+        labels: ["Bit A", "Bit B", "Carry in"],
+        demoInputs: [true, false, false],
+        equation: "Sum = A ⊕ B ⊕ Carry_in",
+        gateTypes: ["XOR", "XOR"],
+        evaluate: x => (x[0] !== x[1]) !== x[2],
+        on: "Full-adder sum bit is 1", off: "Full-adder sum bit is 0"
+      },
+      {
+        id: "full-adder-carry", category: "Computing", icon: "⤴", title: "Full-adder: carry out",
+        description: "A two-of-three majority function produces carry when at least two inputs are 1.",
+        labels: ["Bit A", "Bit B", "Carry in"],
+        demoInputs: [true, true, false],
+        equation: "Carry_out = (A ∧ B) ∨ (A ∧ C) ∨ (B ∧ C)",
+        gateTypes: ["AND", "AND", "AND", "OR"],
+        evaluate: x => (x[0] && x[1]) || (x[0] && x[2]) || (x[1] && x[2]),
+        on: "A carry is sent to the next bit", off: "No carry is sent to the next bit"
+      },
+      {
+        id: "nand-only-and", category: "Computing", icon: "🧩", title: "Build AND using NAND gates",
+        description: "NAND is universal: a second NAND stage inverts the first NAND result to recreate AND.",
+        labels: ["Input A", "Input B"],
+        demoInputs: [true, true],
+        equation: "AND = NAND(NAND(A, B), NAND(A, B))",
+        gateTypes: ["NAND", "NAND"],
+        evaluate: x => !(!(x[0] && x[1]) && !(x[0] && x[1])),
+        on: "The NAND-only network outputs 1", off: "The NAND-only network outputs 0"
+      },
+      {
+        id: "nor-only-or", category: "Computing", icon: "🧩", title: "Build OR using NOR gates",
+        description: "NOR is universal: invert each input with NOR, then NOR those results to recreate OR.",
+        labels: ["Input A", "Input B"],
+        demoInputs: [true, false],
+        equation: "OR = NOR(NOR(A, A), NOR(B, B))",
+        gateTypes: ["NOR", "NOR", "NOR"],
+        evaluate: x => x[0] || x[1],
+        on: "The NOR-only network outputs 1", off: "The NOR-only network outputs 0"
+      },
+      {
+        id: "active-low-indicator", category: "Home & appliances", icon: "🔌", title: "Active-low status indicator",
+        description: "A NOT gate converts an active-low controller line into a positive-logic indicator signal.",
+        labels: ["Active-low input"],
+        demoInputs: [false],
+        equation: "Indicator = ¬Input",
+        gateTypes: ["NOT"],
+        evaluate: x => !x[0],
+        on: "The positive-logic indicator is on", off: "The positive-logic indicator is off"
+      },
+      {
+        id: "interlocked-run-request", category: "Industry & utilities", icon: "⚙️", title: "Interlocked run request",
+        description: "A run request needs a start button and a clear safety interlock, or an authorized override.",
+        labels: ["Start pressed", "Interlock clear", "Authorized override"],
+        demoInputs: [true, true, false],
+        equation: "Run = (start ∧ interlock_clear) ∨ override",
+        gateTypes: ["AND", "OR"],
+        evaluate: x => (x[0] && x[1]) || x[2],
+        on: "The simplified run request is active", off: "The simplified run request is inactive"
+      }
+    ];
+    const circuitInputLabels = ["A", "B", "C", "D", "E", "F"];
+    const maxCircuitInputs = circuitInputLabels.length;
+    let circuitInputs = { A: false, B: false };
+    let circuit = [{ id: 1, gate: "AND", a: "A", b: "B" }];
+    let nextGateId = 2;
+    let outputSource = "G1";
+    let selectedScenario = scenarios[0];
+    let scenarioInputs = [...scenarios[0].demoInputs];
+    let circuit3dRenderer = null;
+    let scenario3dRenderer = null;
+    const $ = id => document.getElementById(id);
+    function renderGateCards() {
+      $("gate-grid").innerHTML = gateCards.map(([name, text]) => `
+        <article class="gate-card" data-search="${name.toLowerCase()} ${gates[name].symbol.toLowerCase()} ${gates[name].description.toLowerCase()} ${text.toLowerCase()}">
+          <div class="gate-card-top"><h3>${name === "BUFFER" ? "Buffer" : `${name} gate`}</h3><span class="gate-symbol">${gates[name].symbol}</span></div>
+          <p>${text}</p><button class="gate-use" type="button" data-use-gate="${name}">Use in builder →</button>
+        </article>`).join("");
+    }
+
+    function circuitInputNames() {
+      return circuitInputLabels.filter(name => Object.prototype.hasOwnProperty.call(circuitInputs, name));
+    }
+
+    function renderCircuitInputs() {
+      const names = circuitInputNames();
+      $("circuit-inputs").innerHTML = names.map(name => `
+        <div class="circuit-input-card">
+          <div class="circuit-input-label"><strong>${name}</strong><span>Input ${name}</span></div>
+          <div class="circuit-input-actions">
+            <div class="input-choice-group" role="group" aria-label="Set input ${name}">
+              <button class="input-choice" type="button" data-circuit-input="${name}" data-value="0" aria-pressed="${!circuitInputs[name]}" aria-label="Input ${name}: 0, off">0 Off</button>
+              <button class="input-choice" type="button" data-circuit-input="${name}" data-value="1" aria-pressed="${circuitInputs[name]}" aria-label="Input ${name}: 1, on">1 On</button>
+            </div>
+            ${name === "A" || name === "B" ? "" : `<button class="circuit-input-remove" type="button" data-remove-input="${name}" aria-label="Remove input ${name}" title="Remove input ${name}">×</button>`}
+          </div>
+        </div>`).join("");
+      $("add-input").disabled = names.length >= maxCircuitInputs;
+      $("add-input").textContent = names.length >= maxCircuitInputs ? "Maximum 6 inputs" : "＋ Add input";
+    }
+
+    function sourceOptions(maxStage) {
+      const options = circuitInputNames().map(name => [name, `Input ${name}`]);
+      options.push(["0", "Constant 0"], ["1", "Constant 1"]);
+      circuit.slice(0, maxStage).forEach((stage, index) => options.push([`G${stage.id}`, `Gate ${index + 1} output`]));
+      return options;
+    }
+
+    function renderBuilder() {
+      $("circuit-list").innerHTML = circuit.map((stage, index) => {
+        const options = sourceOptions(index);
+        const availableSources = options.map(([source]) => source);
+        if (!availableSources.includes(stage.a)) stage.a = circuitInputNames()[0];
+        if (!availableSources.includes(stage.b)) stage.b = circuitInputNames()[1] || circuitInputNames()[0];
+        const sourceSelect = (key, label) => `<label class="sr-only" for="source-${stage.id}-${key}">${label} for gate ${index + 1}</label><select id="source-${stage.id}-${key}" data-stage="${stage.id}" data-source="${key}" aria-label="${label} for gate ${index + 1}">${options.map(([value, name]) => `<option value="${value}"${stage[key] === value ? " selected" : ""}>${name}</option>`).join("")}</select>`;
+        return `<div class="circuit-row">
+          <span class="step-number" aria-label="Gate ${index + 1}">${index + 1}</span>
+          <label class="sr-only" for="gate-type-${stage.id}">Gate type for stage ${index + 1}</label>
+          <select id="gate-type-${stage.id}" data-stage="${stage.id}" data-gate-type aria-label="Gate type for stage ${index + 1}">${gateEntries.map(([name]) => `<option value="${name}"${stage.gate === name ? " selected" : ""}>${name === "BUFFER" ? "Buffer" : name}</option>`).join("")}</select>
+          ${sourceSelect("a", "First input")}
+          ${gates[stage.gate].inputs === 2 ? sourceSelect("b", "Second input") : '<span class="subtle" aria-label="This gate has one input">1 input</span>'}
+          <button class="remove-gate" type="button" data-remove="${stage.id}" aria-label="Remove gate ${index + 1}" title="Remove this gate">×</button>
+        </div>`;
+      }).join("");
+      const outputs = [...circuitInputNames().map(name => [name, `Input ${name}`]), ["0", "Constant 0"], ["1", "Constant 1"], ...circuit.map((stage, index) => [`G${stage.id}`, `Gate ${index + 1} output`])];
+      if (!outputs.some(([value]) => value === outputSource)) outputSource = circuit.length ? `G${circuit[circuit.length - 1].id}` : "A";
+      $("output-source").innerHTML = outputs.map(([value, label]) => `<option value="${value}"${outputSource === value ? " selected" : ""}>${label}</option>`).join("");
+      $("add-gate").disabled = circuit.length >= 6;
+      $("add-gate").textContent = circuit.length >= 6 ? "Maximum 6 gates" : "＋ Add a gate";
+      updateCircuit();
+    }
+
+    function getSourceValue(source, values) {
+      if (source === "0") return false;
+      if (source === "1") return true;
+      return Boolean(values[source]);
+    }
+
+    function evaluateCircuit(inputValues) {
+      const values = { ...inputValues };
+      circuit.forEach(stage => {
+        const gate = gates[stage.gate];
+        values[`G${stage.id}`] = Boolean(gate.fn(getSourceValue(stage.a, values), gate.inputs === 2 ? getSourceValue(stage.b, values) : false));
+      });
+      return { values, output: getSourceValue(outputSource, values) };
+    }
+
+    function sourceExpression(source, values) {
+      if (source === "0" || source === "1") return source;
+      return values[source] || source;
+    }
+
+    function circuitExpression() {
+      const expressions = { "0": "0", "1": "1" };
+      circuitInputNames().forEach(name => { expressions[name] = name; });
+      circuit.forEach(stage => {
+        const gate = stage.gate;
+        const a = sourceExpression(stage.a, expressions);
+        const b = sourceExpression(stage.b, expressions);
+        let expr;
+        if (gate === "NOT") expr = `¬(${a})`;
+        else if (gate === "BUFFER") expr = `(${a})`;
+        else if (gate === "AND") expr = `(${a} ∧ ${b})`;
+        else if (gate === "OR") expr = `(${a} ∨ ${b})`;
+        else if (gate === "NAND") expr = `¬(${a} ∧ ${b})`;
+        else if (gate === "NOR") expr = `¬(${a} ∨ ${b})`;
+        else if (gate === "XOR") expr = `(${a} ⊕ ${b})`;
+        else expr = `(${a} ≡ ${b})`;
+        expressions[`G${stage.id}`] = expr;
+      });
+      return `Y = ${sourceExpression(outputSource, expressions)}`;
+    }
+
+    function compile3dShader(gl, type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        const message = gl.getShaderInfoLog(shader) || "Unknown WebGL shader error";
+        gl.deleteShader(shader);
+        throw new Error(message);
+      }
+      return shader;
+    }
+
+    function create3dBox(gl) {
+      const faces = [
+        { n: [0, 0, 1], p: [[-.5, -.5, .5], [.5, -.5, .5], [.5, .5, .5], [-.5, .5, .5]] },
+        { n: [0, 0, -1], p: [[.5, -.5, -.5], [-.5, -.5, -.5], [-.5, .5, -.5], [.5, .5, -.5]] },
+        { n: [0, 1, 0], p: [[-.5, .5, .5], [.5, .5, .5], [.5, .5, -.5], [-.5, .5, -.5]] },
+        { n: [0, -1, 0], p: [[-.5, -.5, -.5], [.5, -.5, -.5], [.5, -.5, .5], [-.5, -.5, .5]] },
+        { n: [1, 0, 0], p: [[.5, -.5, .5], [.5, -.5, -.5], [.5, .5, -.5], [.5, .5, .5]] },
+        { n: [-1, 0, 0], p: [[-.5, -.5, -.5], [-.5, -.5, .5], [-.5, .5, .5], [-.5, .5, -.5]] }
+      ];
+      const positions = [];
+      faces.forEach(face => {
+        const [a, b, c, d] = face.p;
+        [[a, b, c], [a, c, d]].forEach(triangle => triangle.forEach(point => positions.push({ point, normal: face.n })));
+      });
+      const vertices = [];
+      positions.forEach(({ point, normal }) => vertices.push(...point, ...normal));
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+      return { buffer, count: positions.length };
+    }
+
+    function create3dSphere(gl) {
+      const positions = [];
+      const rows = 10;
+      const columns = 14;
+      const point = (row, column) => {
+        const phi = Math.PI * row / rows;
+        const theta = Math.PI * 2 * column / columns;
+        return [Math.sin(phi) * Math.cos(theta) * .5, Math.cos(phi) * .5, Math.sin(phi) * Math.sin(theta) * .5];
+      };
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          const a = point(row, column);
+          const b = point(row + 1, column);
+          const c = point(row + 1, column + 1);
+          const d = point(row, column + 1);
+          [a, b, c, a, c, d].forEach(vertex => positions.push(vertex));
+        }
+      }
+      const vertices = [];
+      positions.forEach(vertex => vertices.push(...vertex, ...vertex));
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+      return { buffer, count: positions.length };
+    }
+
+    function multiply3dMatrices(a, b) {
+      const result = new Float32Array(16);
+      for (let column = 0; column < 4; column++) {
+        for (let row = 0; row < 4; row++) {
+          for (let index = 0; index < 4; index++) result[column * 4 + row] += a[index * 4 + row] * b[column * 4 + index];
+        }
+      }
+      return result;
+    }
+
+    function transform3d(position, rotation, scale) {
+      const [x, y, z] = position;
+      const angle = rotation[0];
+      const [scaleX, scaleY, scaleZ] = scale;
+      const translation = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+      const rotate = new Float32Array([Math.cos(angle), Math.sin(angle), 0, 0, -Math.sin(angle), Math.cos(angle), 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+      const scaleMatrix = new Float32Array([scaleX, 0, 0, 0, 0, scaleY, 0, 0, 0, 0, scaleZ, 0, 0, 0, 0, 1]);
+      return multiply3dMatrices(translation, multiply3dMatrices(rotate, scaleMatrix));
+    }
+
+    function perspective3d(fieldOfView, aspect, near, far) {
+      const f = 1 / Math.tan(fieldOfView / 2);
+      return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
+    }
+
+    function lookAt3d(eye, target) {
+      const normalize = vector => {
+        const length = Math.hypot(...vector) || 1;
+        return vector.map(value => value / length);
+      };
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const subtract = (a, b) => a.map((value, index) => value - b[index]);
+      const z = normalize(subtract(eye, target));
+      const x = normalize(cross([0, 1, 0], z));
+      const y = cross(z, x);
+      return new Float32Array([
+        x[0], y[0], z[0], 0, x[1], y[1], z[1], 0,
+        x[2], y[2], z[2], 0, -x[0] * eye[0] - x[1] * eye[1] - x[2] * eye[2],
+        -y[0] * eye[0] - y[1] * eye[1] - y[2] * eye[2],
+        -z[0] * eye[0] - z[1] * eye[1] - z[2] * eye[2], 1
+      ]);
+    }
+
+    function create3dRenderer(canvas, labelsLayer, stage, resetButton) {
+      let gl;
+      try {
+        gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+      } catch (error) {
+        console.warn("WebGL could not be initialized for this simulation.", error);
+        return null;
+      }
+      if (!gl) {
+        console.info("WebGL is unavailable; showing the labeled circuit fallback.");
+        return null;
+      }
+      const vertexSource = `
+        attribute vec3 aPosition;
+        attribute vec3 aNormal;
+        uniform mat4 uModel;
+        uniform mat4 uViewProjection;
+        uniform vec3 uColor;
+        uniform float uGlow;
+        varying vec3 vNormal;
+        varying vec3 vColor;
+        void main() {
+          vNormal = normalize(mat3(uModel) * aNormal);
+          vColor = uColor;
+          gl_Position = uViewProjection * uModel * vec4(aPosition, 1.0);
+        }`;
+      const fragmentSource = `
+        precision mediump float;
+        uniform float uGlow;
+        varying vec3 vNormal;
+        varying vec3 vColor;
+        void main() {
+          float light = 0.48 + 0.52 * max(dot(normalize(vNormal), normalize(vec3(-0.4, 0.8, 0.7))), 0.0);
+          gl_FragColor = vec4(vColor * light + vColor * uGlow, 1.0);
+        }`;
+      let program;
+      try {
+        const vertexShader = compile3dShader(gl, gl.VERTEX_SHADER, vertexSource);
+        const fragmentShader = compile3dShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
+        program = gl.createProgram();
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        gl.linkProgram(program);
+        gl.deleteShader(vertexShader);
+        gl.deleteShader(fragmentShader);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "Unknown WebGL program error");
+      } catch (error) {
+        console.error("Could not compile the 3D simulation renderer.", error);
+        return null;
+      }
+      const positionLocation = gl.getAttribLocation(program, "aPosition");
+      const normalLocation = gl.getAttribLocation(program, "aNormal");
+      const modelLocation = gl.getUniformLocation(program, "uModel");
+      const viewProjectionLocation = gl.getUniformLocation(program, "uViewProjection");
+      const colorLocation = gl.getUniformLocation(program, "uColor");
+      const glowLocation = gl.getUniformLocation(program, "uGlow");
+      const box = create3dBox(gl);
+      const sphere = create3dSphere(gl);
+      const state = { yaw: -.45, pitch: .48, zoom: 1, scene: { nodes: [], wires: [] }, animatedAt: 0 };
+      let frame = 0;
+      let drag = null;
+      let disposed = false;
+      let wireLayer = null;
+      let wireElements = [];
+
+      function drawGeometry(geometry, model, color, glow) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, geometry.buffer);
+        gl.vertexAttribPointer(positionLocation, 3, gl.FLOAT, false, 24, 0);
+        gl.vertexAttribPointer(normalLocation, 3, gl.FLOAT, false, 24, 12);
+        gl.uniformMatrix4fv(modelLocation, false, model);
+        gl.uniform3fv(colorLocation, color);
+        gl.uniform1f(glowLocation, glow);
+        gl.drawArrays(gl.TRIANGLES, 0, geometry.count);
+      }
+
+      function draw() {
+        if (disposed) return;
+        frame = requestAnimationFrame(draw);
+        const width = Math.max(1, canvas.clientWidth);
+        const height = Math.max(1, canvas.clientHeight);
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
+        const pixelWidth = Math.round(width * pixelRatio);
+        const pixelHeight = Math.round(height * pixelRatio);
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+          canvas.width = pixelWidth;
+          canvas.height = pixelHeight;
+        }
+        gl.viewport(0, 0, pixelWidth, pixelHeight);
+        gl.clearColor(.93, .96, .99, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.useProgram(program);
+        gl.enableVertexAttribArray(positionLocation);
+        gl.enableVertexAttribArray(normalLocation);
+
+        const nodes = state.scene.nodes;
+        if (!nodes.length) return;
+        const xs = nodes.map(node => node.position[0]);
+        const ys = nodes.map(node => node.position[1]);
+        const minX = Math.min(...xs);
+        const maxX = Math.max(...xs);
+        const minY = Math.min(...ys);
+        const maxY = Math.max(...ys);
+        const center = [(minX + maxX) / 2, (minY + maxY) / 2, 0];
+        const spanX = Math.max(4, maxX - minX + 2.4);
+        const spanY = Math.max(3, maxY - minY + 1.8);
+        const distance = Math.max(spanX * 1.55, spanY * 2, 6) / state.zoom;
+        const eye = [center[0] + Math.sin(state.yaw) * distance, center[1] + Math.sin(state.pitch) * distance, Math.cos(state.yaw) * distance];
+        const viewProjection = multiply3dMatrices(perspective3d(Math.PI / 4, width / height, .1, distance * 5), lookAt3d(eye, center));
+        gl.uniformMatrix4fv(viewProjectionLocation, false, viewProjection);
+        const elapsed = performance.now() - state.animatedAt;
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const animate = !reduceMotion && elapsed < 1450;
+        const project = position => {
+          const [x, y, z] = position;
+          const clipX = viewProjection[0] * x + viewProjection[4] * y + viewProjection[8] * z + viewProjection[12];
+          const clipY = viewProjection[1] * x + viewProjection[5] * y + viewProjection[9] * z + viewProjection[13];
+          const clipW = viewProjection[3] * x + viewProjection[7] * y + viewProjection[11] * z + viewProjection[15];
+          return clipW > 0 ? { x: (clipX / clipW * .5 + .5) * width, y: (-clipY / clipW * .5 + .5) * height } : null;
+        };
+        if (wireLayer) {
+          wireLayer.setAttribute("viewBox", `0 0 ${width} ${height}`);
+          state.scene.wires.forEach((wire, index) => {
+            const line = wireElements[index] && wireElements[index].line;
+            const start = project(wire.from);
+            const end = project(wire.to);
+            if (line && start && end) {
+              line.setAttribute("x1", start.x);
+              line.setAttribute("y1", start.y);
+              line.setAttribute("x2", end.x);
+              line.setAttribute("y2", end.y);
+              line.style.display = "block";
+              const pulse = wireElements[index].pulse;
+              if (wire.value && animate) {
+                const progress = (elapsed / 650 + index * .19) % 1;
+                pulse.setAttribute("cx", start.x + (end.x - start.x) * progress);
+                pulse.setAttribute("cy", start.y + (end.y - start.y) * progress);
+                pulse.style.display = "block";
+              } else pulse.style.display = "none";
+            } else if (line) line.style.display = "none";
+          });
+        }
+
+        const board = transform3d([center[0], center[1], -.35], [0, 0, 0, 0], [spanX, spanY, .18]);
+        drawGeometry(box, board, [.76, .82, .9], 0);
+        state.scene.wires.forEach((wire, index) => {
+          const dx = wire.to[0] - wire.from[0];
+          const dy = wire.to[1] - wire.from[1];
+          const length = Math.hypot(dx, dy);
+          const angle = Math.atan2(dy, dx);
+          const middle = [(wire.from[0] + wire.to[0]) / 2, (wire.from[1] + wire.to[1]) / 2, .27];
+          const model = transform3d(middle, [angle, 0, 0, 0], [length, .15, .12]);
+          drawGeometry(box, model, wire.value ? [.1, .56, .24] : [.25, .35, .49], wire.value && animate ? .12 : 0);
+          if (wire.value && animate) {
+            const progress = (elapsed / 650 + index * .19) % 1;
+            const pulsePosition = [wire.from[0] + dx * progress, wire.from[1] + dy * progress, .37];
+            drawGeometry(sphere, transform3d(pulsePosition, [0, 0, 0, 0], [.16, .16, .16]), [.12, .72, .3], .25);
+          }
+        });
+        nodes.forEach((node, index) => {
+          let color = node.type === "gate" ? [.22, .43, .73] : node.type === "output" ? (node.value ? [.12, .62, .28] : [.46, .52, .6]) : node.type === "constant" ? [.72, .48, .15] : node.value ? [.17, .48, .88] : [.5, .57, .67];
+          const pulse = animate && node.type === "gate" && node.value ? .08 + .08 * Math.sin(elapsed / 120 + index) : 0;
+          const position = node.position;
+          const boxScale = node.size || (node.type === "gate" ? [1.02, .72, .42] : [.66, .52, .36]);
+          const geometry = node.type === "output" ? sphere : box;
+          const scale = node.type === "output" ? [.48, .48, .48] : boxScale;
+          drawGeometry(geometry, transform3d([position[0], position[1], .13], [0, 0, 0, 0], scale), color, pulse + (node.type === "output" && node.value ? .18 : 0));
+          const label = labelsLayer.querySelectorAll(".webgl-object-label")[index];
+          if (!label) return;
+          const projected = project([position[0], position[1], .5]);
+          if (projected) {
+            label.style.left = `${projected.x}px`;
+            label.style.top = `${projected.y}px`;
+            label.style.display = "block";
+          } else label.style.display = "none";
+        });
+      }
+
+      function onPointerDown(event) {
+        drag = { x: event.clientX, y: event.clientY };
+        canvas.setPointerCapture(event.pointerId);
+      }
+      function onPointerMove(event) {
+        if (!drag) return;
+        state.yaw += (event.clientX - drag.x) * .009;
+        state.pitch = Math.max(-.15, Math.min(1.15, state.pitch + (event.clientY - drag.y) * .009));
+        drag = { x: event.clientX, y: event.clientY };
+      }
+      function onPointerUp() { drag = null; }
+      function onWheel(event) {
+        event.preventDefault();
+        state.zoom = Math.max(.65, Math.min(1.9, state.zoom * (event.deltaY < 0 ? 1.08 : .92)));
+      }
+      function resetView() { state.yaw = -.45; state.pitch = .48; state.zoom = 1; }
+      function onContextLost(event) {
+        event.preventDefault();
+        cancelAnimationFrame(frame);
+        disposed = true;
+        stage.classList.add("webgl-unavailable");
+        stage.querySelector(".scene-fallback").textContent = "The 3D graphics context was lost. The input/output labels below remain available.";
+      }
+      canvas.addEventListener("pointerdown", onPointerDown);
+      canvas.addEventListener("pointermove", onPointerMove);
+      canvas.addEventListener("pointerup", onPointerUp);
+      canvas.addEventListener("pointercancel", onPointerUp);
+      canvas.addEventListener("wheel", onWheel, { passive: false });
+      canvas.addEventListener("webglcontextlost", onContextLost);
+      resetButton.addEventListener("click", resetView);
+      gl.enable(gl.DEPTH_TEST);
+      frame = requestAnimationFrame(draw);
+      return {
+        update(scene, animate) {
+          state.scene = scene;
+          state.animatedAt = animate ? performance.now() : -Infinity;
+          labelsLayer.replaceChildren();
+          wireLayer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          wireLayer.setAttribute("class", "webgl-wire-layer");
+          wireElements = scene.wires.map(wire => {
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            if (wire.value) line.setAttribute("class", "is-high");
+            const pulse = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            pulse.setAttribute("r", "4");
+            wireLayer.append(line, pulse);
+            return { line, pulse };
+          });
+          labelsLayer.appendChild(wireLayer);
+          scene.nodes.forEach(node => {
+            const label = document.createElement("span");
+            label.className = `webgl-object-label${node.value ? " is-high" : ""}`;
+            label.textContent = `${node.label} · ${Number(node.value)}`;
+            labelsLayer.appendChild(label);
+          });
+        },
+        dispose() {
+          disposed = true;
+          cancelAnimationFrame(frame);
+          canvas.removeEventListener("pointerdown", onPointerDown);
+          canvas.removeEventListener("pointermove", onPointerMove);
+          canvas.removeEventListener("pointerup", onPointerUp);
+          canvas.removeEventListener("pointercancel", onPointerUp);
+          canvas.removeEventListener("wheel", onWheel);
+          canvas.removeEventListener("webglcontextlost", onContextLost);
+          resetButton.removeEventListener("click", resetView);
+          gl.deleteBuffer(box.buffer);
+          gl.deleteBuffer(sphere.buffer);
+          gl.deleteProgram(program);
+        }
+      };
+    }
+
+    function renderCircuitScene(values, output) {
+      const inputNames = circuitInputNames();
+      const inputX = -Math.max(1.7, circuit.length * .55);
+      const nodes = inputNames.map((name, index) => ({
+        id: name, label: name, value: Boolean(circuitInputs[name]), type: "input",
+        position: [inputX, (inputNames.length - 1) * .38 - index * .76, 0], size: [.68, .52, .36]
+      }));
+      const nodeById = new Map(nodes.map(node => [node.id, node]));
+      const wires = [];
+      const usedConstants = [...new Set([...circuit.flatMap(stage => [stage.a, gates[stage.gate].inputs === 2 ? stage.b : null]), outputSource].filter(source => source === "0" || source === "1"))];
+      usedConstants.forEach((source, index) => {
+        const node = { id: source, label: `CONST ${source}`, value: source === "1", type: "constant", position: [inputX - 1.05, index ? -.48 : .48, 0], size: [.72, .48, .34] };
+        nodes.push(node);
+        nodeById.set(source, node);
+      });
+      circuit.forEach((stage, index) => {
+        const gateX = index * 1.55;
+        const gateValue = Boolean(values[`G${stage.id}`]);
+        const gateNode = { id: `G${stage.id}`, label: stage.gate, value: gateValue, type: "gate", position: [gateX, 0, 0], size: [1.02, .72, .42] };
+        nodes.push(gateNode);
+        const sources = [stage.a];
+        if (gates[stage.gate].inputs === 2) sources.push(stage.b);
+        sources.forEach((source, sourceIndex) => {
+          const sourceNode = nodeById.get(source);
+          if (!sourceNode) return;
+          const pinY = sources.length === 1 ? 0 : sourceIndex === 0 ? .2 : -.2;
+          wires.push({
+            from: [sourceNode.position[0] + (sourceNode.size[0] || .65) / 2, sourceNode.position[1], .27],
+            to: [gateX - .52, pinY, .27],
+            value: getSourceValue(source, values)
+          });
+        });
+        nodeById.set(`G${stage.id}`, gateNode);
+      });
+      const outputNode = { id: "output", label: "Y", value: Boolean(output), type: "output", position: [Math.max(1.85, (circuit.length - 1) * 1.55 + 1.85), 0, 0], size: [.56, .56, .56] };
+      const outputSourceNode = nodeById.get(outputSource);
+      if (outputSourceNode) {
+        wires.push({
+          from: [outputSourceNode.position[0] + (outputSourceNode.size[0] || .65) / 2, outputSourceNode.position[1], .27],
+          to: [outputNode.position[0] - .28, 0, .27],
+          value: Boolean(output)
+        });
+      }
+      nodes.push(outputNode);
+      const scene = $("circuit-scene");
+      if (!scene.dataset.rendererCreated) {
+        scene.innerHTML = `<div class="scene-toolbar"><span class="scene-caption">3D circuit board · drag to orbit · scroll to zoom</span><button class="scene-reset" id="builder-reset-view" type="button">Reset view</button></div>
+          <div class="webgl-stage" id="builder-3d-stage"><canvas id="builder-circuit-canvas" aria-label="Interactive 3D logic circuit"></canvas><div class="webgl-label-layer" id="builder-3d-labels"></div><div class="scene-fallback">Interactive 3D graphics are unavailable in this browser. The live circuit inputs, gates, and output are listed below.</div></div>
+          <div class="scene-legend" id="builder-scene-legend"></div>`;
+        scene.dataset.rendererCreated = "true";
+        circuit3dRenderer = create3dRenderer($("builder-circuit-canvas"), $("builder-3d-labels"), $("builder-3d-stage"), $("builder-reset-view"));
+        if (!circuit3dRenderer) {
+          $("builder-3d-stage").classList.add("webgl-unavailable");
+          $("builder-reset-view").disabled = true;
+        }
+      }
+      $("builder-scene-legend").innerHTML = nodes.map(node => `<span class="${node.value ? "is-high" : ""}">${node.label} = ${Number(node.value)}</span>`).join("");
+      if (circuit3dRenderer) circuit3dRenderer.update({ nodes, wires }, true);
+    }
+
+    function updateCircuit() {
+      document.querySelectorAll("#circuit-inputs [data-circuit-input]").forEach(button => {
+        const name = button.dataset.circuitInput;
+        button.setAttribute("aria-pressed", String(circuitInputs[name] === (button.dataset.value === "1")));
+      });
+      const result = evaluateCircuit(circuitInputs);
+      renderCircuitScene(result.values, result.output);
+      $("builder-output").textContent = Number(result.output);
+      $("builder-output").classList.toggle("on", result.output);
+      $("circuit-output-panel").classList.toggle("is-high", result.output);
+      $("builder-output-caption").textContent = circuitInputNames().map(name => `${name} = ${Number(circuitInputs[name])}`).join(" · ");
+      $("builder-output-title").textContent = `Output Y = ${Number(result.output)}`;
+      $("circuit-formula").textContent = circuitExpression();
+      const inputNames = circuitInputNames();
+      $("truth-head").innerHTML = `<tr>${inputNames.map(name => `<th scope="col">Input ${name}</th>`).join("")}<th scope="col">Output Y</th></tr>`;
+      const currentRow = inputNames.reduce((row, name) => (row << 1) | Number(circuitInputs[name]), 0);
+      $("truth-body").innerHTML = Array.from({ length: 1 << inputNames.length }, (_, row) => {
+        const values = {};
+        inputNames.forEach((name, index) => {
+          values[name] = Boolean((row >> (inputNames.length - index - 1)) & 1);
+        });
+        const output = Number(evaluateCircuit(values).output);
+        return `<tr class="${row === currentRow ? "current" : ""}">${inputNames.map(name => `<td>${Number(values[name])}</td>`).join("")}<td>${output}</td></tr>`;
+      }).join("");
+    }
+
+    function renderScenarios() {
+      const categories = [...new Set(scenarios.map(scenario => scenario.category))];
+      const categoryFilter = $("scenario-category");
+      if (categoryFilter.options.length === 1) {
+        categoryFilter.innerHTML = '<option value="">All application areas</option>' +
+          categories.map(category => `<option value="${category}">${category}</option>`).join("");
+      }
+      $("scenario-grid").innerHTML = scenarios.map(scenario => `
+        <article class="scenario-card${scenario.id === selectedScenario.id ? " selected" : ""}" data-scenario-card="${scenario.id}" data-category="${scenario.category}" data-search="${scenario.category.toLowerCase()} ${scenario.title.toLowerCase()} ${scenario.description.toLowerCase()} ${scenario.labels.join(" ").toLowerCase()} ${scenario.equation.toLowerCase()}">
+          <span class="scenario-icon" aria-hidden="true">${scenario.icon}</span><span class="scenario-category">${scenario.category}</span>
+          <h3>${scenario.title}</h3><p>${scenario.description}</p>
+          <button type="button" data-open-scenario="${scenario.id}" aria-label="Try ${scenario.title}">Try this simulation →</button>
+        </article>`).join("");
+    }
+
+    function renderScenarioWorkbench(animate = false) {
+      const scenario = selectedScenario;
+      $("scenario-title").textContent = scenario.title;
+      $("scenario-description").textContent = scenario.description;
+      $("scenario-equation").textContent = scenario.equation;
+      $("scenario-input-count").textContent = `${scenario.labels.length} input${scenario.labels.length === 1 ? "" : "s"} · tap 0 or 1`;
+      $("scenario-controls").innerHTML = scenario.labels.map((label, index) => `
+        <div class="input-setting">
+          <div class="input-setting-label"><strong>I${index + 1}</strong><span>${label}</span></div>
+          <div class="input-choice-group" role="group" aria-label="${label}">
+            <button type="button" class="input-choice" data-scenario-input="${index}" data-value="0" aria-pressed="${!scenarioInputs[index]}" aria-label="${label}: 0, off">0 Off</button>
+            <button type="button" class="input-choice" data-scenario-input="${index}" data-value="1" aria-pressed="${scenarioInputs[index]}" aria-label="${label}: 1, on">1 On</button>
+          </div>
+        </div>`).join("");
+      const active = Boolean(scenario.evaluate(scenarioInputs));
+      const operators = [...new Set((scenario.equation.match(/[∧∨⊕¬]/g) || []).map(operator => ({
+        "∧": "AND", "∨": "OR", "⊕": "XOR", "¬": "NOT"
+      }[operator])))];
+      const gateLabels = scenario.gateTypes || (operators.length ? operators : ["LOGIC"]);
+      const visual = $("simulation-visual");
+      visual.setAttribute("aria-label", `${scenario.title} circuit. Inputs feed the ${gateLabels.join(", ")} logic block and produce output ${Number(active)}.`);
+      if (!visual.dataset.rendererCreated) {
+        visual.innerHTML = `<div class="simulation-board">
+          <div class="simulation-board-heading"><span>Interactive 3D application circuit</span><span id="scenario-output-status"></span></div>
+          <div class="scene-toolbar"><span class="scene-caption">Drag to orbit · scroll to zoom</span><button class="scene-reset" id="scenario-reset-view" type="button">Reset view</button></div>
+          <div class="webgl-stage" id="scenario-3d-stage"><canvas id="scenario-circuit-canvas" aria-label="Interactive 3D application circuit"></canvas><div class="webgl-label-layer" id="scenario-3d-labels"></div><div class="scene-fallback">Interactive 3D graphics are unavailable in this browser. The input/output signals and gate network are listed below.</div></div>
+          <div class="scene-legend" id="scenario-scene-legend"></div>
+          <p class="simulation-caption" id="scenario-scene-caption"></p>
+        </div>`;
+        visual.dataset.rendererCreated = "true";
+        scenario3dRenderer = create3dRenderer($("scenario-circuit-canvas"), $("scenario-3d-labels"), $("scenario-3d-stage"), $("scenario-reset-view"));
+        if (!scenario3dRenderer) {
+          $("scenario-3d-stage").classList.add("webgl-unavailable");
+          $("scenario-reset-view").disabled = true;
+        }
+      }
+      const gateNodeLabel = gateLabels.length === 1 ? gateLabels[0] : "LOGIC NET";
+      const inputs = scenario.labels.map((label, index) => ({
+        id: `I${index + 1}`, label: `I${index + 1}`, value: Boolean(scenarioInputs[index]), type: "input",
+        position: [-2.25, (scenario.labels.length - 1) * .36 - index * .72, 0], size: [.68, .52, .36]
+      }));
+      const gateNode = { id: "G", label: gateNodeLabel, value: active, type: "gate", position: [0, 0, 0], size: [1.18, .8, .42] };
+      const outputNode = { id: "Y", label: "Y", value: active, type: "output", position: [2.25, 0, 0], size: [.56, .56, .56] };
+      const wires = inputs.map((node, index) => ({
+        from: [node.position[0] + .34, node.position[1], .27],
+        to: [-.6, (inputs.length === 1 ? 0 : (inputs.length - 1) * .11 - index * .22), .27],
+        value: node.value
+      }));
+      wires.push({ from: [.6, 0, .27], to: [1.97, 0, .27], value: active });
+      $("scenario-output-status").textContent = active ? "OUTPUT ACTIVE" : "OUTPUT LOW";
+      $("scenario-output-status").classList.toggle("board-live", active);
+      $("scenario-scene-caption").textContent = `Inputs → ${gateLabels.join(" + ")} → output Y`;
+      const legend = $("scenario-scene-legend");
+      legend.replaceChildren();
+      inputs.forEach((node, index) => {
+        const chip = document.createElement("span");
+        chip.className = node.value ? "is-high" : "";
+        chip.textContent = `${node.label} ${scenario.labels[index]} = ${Number(node.value)}`;
+        legend.appendChild(chip);
+      });
+      const gateChip = document.createElement("span");
+      gateChip.textContent = `Gate network: ${gateLabels.join(" + ")}`;
+      legend.appendChild(gateChip);
+      if (scenario3dRenderer) scenario3dRenderer.update({ nodes: [...inputs, gateNode, outputNode], wires }, animate);
+      $("scenario-result-title").textContent = active ? "Output: 1" : "Output: 0";
+      $("scenario-result-text").textContent = active ? scenario.on : scenario.off;
+      renderScenarios();
+      filterSearch($("lab-search").value);
+    }
+
+    function filterSearch(query) {
+      const value = query.trim().toLowerCase();
+      let gateCount = 0;
+      document.querySelectorAll(".gate-card").forEach(card => {
+        const matches = !value || card.dataset.search.includes(value);
+        card.hidden = !matches;
+        if (matches) gateCount++;
+      });
+      const category = $("scenario-category").value;
+      let scenarioCount = 0;
+      document.querySelectorAll(".scenario-card").forEach(card => {
+        const matches = (!value || card.dataset.search.includes(value)) && (!category || card.dataset.category === category);
+        card.hidden = !matches;
+        if (matches) scenarioCount++;
+      });
+      $("gate-count").textContent = `${gateCount} ${gateCount === 1 ? "gate" : "gates"}`;
+      $("simulation-count").textContent = `${scenarioCount} ${scenarioCount === 1 ? "simulation" : "simulations"}`;
+      $("gate-empty").classList.toggle("visible", gateCount === 0);
+      $("scenario-empty").classList.toggle("visible", scenarioCount === 0);
+    }
+
+    $("circuit-list").addEventListener("change", event => {
+      const target = event.target;
+      const stage = circuit.find(item => String(item.id) === target.dataset.stage);
+      if (!stage) return;
+      if (target.hasAttribute("data-gate-type")) {
+        stage.gate = target.value;
+        if (gates[stage.gate].inputs === 1) stage.b = "B";
+      } else if (target.dataset.source) {
+        stage[target.dataset.source] = target.value;
+      }
+      renderBuilder();
+    });
+    $("gate-grid").addEventListener("click", event => {
+      const button = event.target.closest("[data-use-gate]");
+      if (!button) return;
+      if (!circuit.length) circuit.push({ id: nextGateId++, gate: button.dataset.useGate, a: "A", b: "B" });
+      else circuit[0].gate = button.dataset.useGate;
+      renderBuilder();
+      $("builder").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("circuit-list").addEventListener("click", event => {
+      const removeButton = event.target.closest("[data-remove]");
+      const id = Number(removeButton && removeButton.dataset.remove);
+      if (!id) return;
+      circuit = circuit.filter(stage => stage.id !== id);
+      circuit.forEach((stage, index) => {
+        const available = sourceOptions(index).map(([source]) => source);
+        if (!available.includes(stage.a)) stage.a = "A";
+        if (!available.includes(stage.b)) stage.b = "B";
+      });
+      renderBuilder();
+    });
+    $("add-gate").addEventListener("click", () => {
+      if (circuit.length >= 6) return;
+      const previous = circuit[circuit.length - 1];
+      const inputs = circuitInputNames();
+      const secondInput = inputs[Math.min(circuit.length + 1, inputs.length - 1)];
+      circuit.push({ id: nextGateId++, gate: "AND", a: previous ? `G${previous.id}` : inputs[0], b: secondInput });
+      outputSource = `G${circuit[circuit.length - 1].id}`;
+      renderBuilder();
+    });
+    $("reset-circuit").addEventListener("click", () => {
+      circuit = [{ id: nextGateId++, gate: "AND", a: "A", b: "B" }];
+      circuitInputs = { A: false, B: false };
+      outputSource = `G${circuit[0].id}`;
+      renderCircuitInputs();
+      renderBuilder();
+    });
+    $("output-source").addEventListener("change", event => {
+      outputSource = event.target.value;
+      updateCircuit();
+    });
+    $("add-input").addEventListener("click", () => {
+      const nextInput = circuitInputLabels.find(name => !Object.prototype.hasOwnProperty.call(circuitInputs, name));
+      if (!nextInput) return;
+      circuitInputs[nextInput] = false;
+      renderCircuitInputs();
+      renderBuilder();
+    });
+    $("circuit-inputs").addEventListener("click", event => {
+      const removeButton = event.target.closest("[data-remove-input]");
+      if (removeButton) {
+        delete circuitInputs[removeButton.dataset.removeInput];
+        renderCircuitInputs();
+        renderBuilder();
+        return;
+      }
+      const button = event.target.closest("[data-circuit-input]");
+      if (!button) return;
+      circuitInputs[button.dataset.circuitInput] = button.dataset.value === "1";
+      updateCircuit();
+    });
+    $("scenario-grid").addEventListener("click", event => {
+      const button = event.target.closest("[data-open-scenario]");
+      if (!button) return;
+      selectedScenario = scenarios.find(scenario => scenario.id === button.dataset.openScenario);
+      scenarioInputs = [...selectedScenario.demoInputs];
+      renderScenarioWorkbench(true);
+      $("scenario-workbench").scrollIntoView({ behavior: "instant", block: "center" });
+      const activeInput = $("scenario-controls").querySelector('[data-value="1"]');
+      if (activeInput) activeInput.focus({ preventScroll: true });
+    });
+    $("scenario-controls").addEventListener("click", event => {
+      const button = event.target.closest("[data-scenario-input]");
+      if (!button) return;
+      const index = Number(button.dataset.scenarioInput);
+      scenarioInputs[index] = button.dataset.value === "1";
+      renderScenarioWorkbench(true);
+    });
+    $("run-simulation").addEventListener("click", () => renderScenarioWorkbench(true));
+    $("lab-search").addEventListener("input", event => filterSearch(event.target.value));
+    $("scenario-category").addEventListener("change", () => filterSearch($("lab-search").value));
+    $("clear-search").addEventListener("click", () => {
+      $("lab-search").value = "";
+      filterSearch("");
+      $("lab-search").focus();
+    });
+
+    renderGateCards();
+    renderCircuitInputs();
+    renderBuilder();
+    renderScenarioWorkbench(true);
+    filterSearch("");
+  </script>
+</body>
+</html>

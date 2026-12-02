@@ -105,31 +105,27 @@
     .circuit-input-remove { display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 50%; color: var(--muted); background: transparent; cursor: pointer; font-size: 17px; }
     .circuit-input-remove:hover { color: var(--red); background: #fce8e6; }
     .circuit-input-add { min-height: 36px; padding-inline: 11px; }
-    .circuit-scene {
-      min-width: 0; margin-bottom: 12px; padding: 14px; overflow-x: auto; border: 1px solid #dfe5ee; border-radius: 12px;
-      background-color: #f8fbff; background-image: linear-gradient(#dce7f333 1px, transparent 1px), linear-gradient(90deg, #dce7f333 1px, transparent 1px);
-      background-size: 20px 20px;
-    }
-    .scene-caption { margin-bottom: 12px; color: var(--muted); font-size: 10px; }
-    .scene-track { display: flex; min-width: max-content; align-items: center; gap: 9px; }
-    .scene-signal { display: grid; min-width: 58px; gap: 4px; justify-items: center; padding: 8px; border: 1px solid #d8dee8; border-radius: 10px; background: white; }
-    .scene-signal strong { font: 700 11px ui-monospace, Consolas, monospace; }
-    .scene-signal span { color: var(--muted); font-size: 9px; }
-    .scene-signal.high { border-color: #a8c7fa; color: var(--blue-dark); background: #f5f8ff; }
-    .scene-separator { color: #9aa0a6; font-size: 16px; }
-    .scene-stage { display: grid; min-width: 100px; justify-items: center; gap: 6px; }
-    .scene-chip {
-      display: grid; width: 94px; min-height: 53px; place-content: center; gap: 4px; border: 1px solid #8da7cc;
-      border-radius: 11px; color: white; background: linear-gradient(145deg, #5488ce, #2864b5 58%, #174e9e);
-      box-shadow: 0 5px 0 #c3d4ec, 0 9px 13px #315d9629, inset 0 1px #ffffff66;
-      transform: perspective(360px) rotateX(7deg);
-      text-align: center;
-    }
-    .scene-chip strong { font-size: 12px; letter-spacing: .04em; }
-    .scene-chip span { color: #e2edff; font: 9px ui-monospace, Consolas, monospace; }
-    .scene-pins { max-width: 112px; color: var(--muted); font: 9px ui-monospace, Consolas, monospace; text-align: center; }
-    .scene-output { border-color: #c9dfce; }
-    .scene-output.high { color: var(--green); background: var(--green-soft); }
+    .circuit-scene { min-width: 0; margin-bottom: 12px; padding: 12px; border: 1px solid #dfe5ee; border-radius: 12px; background: #f5f8fc; }
+    .scene-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .scene-caption { color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .scene-reset { flex: 0 0 auto; padding: 5px 8px; border: 1px solid #d8dee8; border-radius: 6px; color: #3c4043; background: white; cursor: pointer; font-size: 10px; }
+    .scene-reset:disabled { color: #9aa0a6; cursor: not-allowed; }
+    .webgl-stage { position: relative; height: 245px; overflow: hidden; border: 1px solid #dfe5ee; border-radius: 9px; background: radial-gradient(ellipse at 50% 35%, #fff, #e9f0f8 85%); }
+    .webgl-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+    .webgl-stage canvas:active { cursor: grabbing; }
+    .webgl-stage.webgl-unavailable canvas, .webgl-stage.webgl-unavailable .webgl-label-layer { display: none; }
+    .webgl-label-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .webgl-wire-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .webgl-wire-layer line { stroke: #53667f; stroke-linecap: round; stroke-width: 4; }
+    .webgl-wire-layer line.is-high { stroke: #188038; stroke-width: 5; }
+    .webgl-wire-layer circle { fill: #34a853; filter: drop-shadow(0 0 4px #34a853); }
+    .webgl-object-label { position: absolute; min-width: 42px; padding: 3px 6px; transform: translate(-50%, -50%); border: 1px solid #d5deeb; border-radius: 5px; color: #25364d; background: #ffffffeb; box-shadow: 0 1px 5px #172b4d24; font: 700 9px ui-monospace, Consolas, monospace; text-align: center; white-space: nowrap; }
+    .webgl-object-label.is-high { border-color: #78bd8a; color: #126b2e; background: #effaf1ed; }
+    .scene-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .scene-legend span { padding: 4px 7px; border: 1px solid #dfe5ee; border-radius: 6px; color: #4a5565; background: white; font: 9px ui-monospace, Consolas, monospace; }
+    .scene-legend .is-high { border-color: #a8d5b3; color: var(--green); background: #f4fbf5; }
+    .scene-fallback { display: none; padding: 20px 12px; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
+    .webgl-unavailable .scene-fallback { display: block; }
     .circuit-list { display: grid; gap: 8px; }
     .circuit-row { display: grid; grid-template-columns: 35px minmax(85px, 1fr) minmax(90px, 1fr) minmax(90px, 1fr) 32px; align-items: center; gap: 8px; padding: 10px; border: 1px solid #e8eaed; border-radius: 11px; background: var(--soft); }
     .step-number { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 50%; color: var(--blue-dark); background: var(--blue-soft); font-size: 11px; font-weight: 700; }
@@ -172,6 +168,10 @@
     .simulation-visual, .scenario-input-panel { min-width: 0; border: 1px solid #dce5f1; border-radius: 14px; background: #fff; }
     .simulation-board { display: grid; gap: 14px; min-width: 0; }
     .simulation-visual { display: grid; align-content: center; gap: 12px; min-height: 245px; padding: 16px; overflow: hidden; background-color: #f7faff; background-image: linear-gradient(#dce7f333 1px, transparent 1px), linear-gradient(90deg, #dce7f333 1px, transparent 1px); background-size: 22px 22px; }
+    .simulation-board { display: grid; width: 100%; gap: 8px; }
+    .simulation-board .scene-toolbar { margin: 0; }
+    .simulation-board .webgl-stage { height: 245px; }
+    .simulation-caption { margin: 0; color: var(--muted); font-size: 10px; text-align: center; }
     .simulation-board-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; }
     .simulation-board-heading span:last-child { padding: 4px 7px; border-radius: 10px; color: #70757a; background: #e8eaed; letter-spacing: 0; }
     .simulation-board-heading .board-live { color: var(--green); background: var(--green-soft); }
@@ -281,6 +281,7 @@
       .scenario-card { min-height: 160px; }
       .scenario-lab-layout { grid-template-columns: minmax(0, 1fr); }
       .simulation-visual { min-height: 220px; padding: 13px 9px; }
+      .webgl-stage, .simulation-board .webgl-stage { height: 210px; }
       .simulation-flow { grid-template-columns: minmax(65px, .8fr) minmax(18px, .25fr) minmax(92px, 1fr) minmax(18px, .25fr) minmax(58px, .6fr); gap: 3px; }
       .sim-input-node { gap: 4px; padding: 6px 5px; }
       .sim-input-node span { font-size: 8px; }
@@ -359,7 +360,7 @@
               </div>
             </div>
             <div class="circuit-list" id="circuit-list" aria-label="Circuit gate stages"></div>
-            <div class="circuit-scene" id="circuit-scene" role="img" aria-label="Live 3D-style circuit stage visualization"></div>
+            <div class="circuit-scene" id="circuit-scene" role="region" aria-label="Interactive 3D circuit scene"></div>
           </section>
           <section class="workbench-step" aria-labelledby="output-step-title">
             <div class="workbench-step-heading">
@@ -392,9 +393,9 @@
 
     <section class="section" id="applications" aria-labelledby="applications-title">
       <div class="section-heading scenario-heading">
-        <div><h2 id="applications-title">Real-world application simulations</h2><p>Explore examples from transport, home appliances, safety, utilities, industry, and computing.</p></div>
+        <div><h2 id="applications-title">Real-world application simulations</h2><p>Explore all eight basic gates and common combinations across transport, appliances, safety, utilities, industry, and computing.</p></div>
         <div class="scenario-tools">
-          <span class="count-label" id="simulation-count">37 simulations</span>
+          <span class="count-label" id="simulation-count">49 simulations</span>
           <label class="sr-only" for="scenario-category">Filter simulations by application area</label>
           <select class="scenario-filter" id="scenario-category" aria-label="Filter simulations by application area">
             <option value="">All application areas</option>
@@ -410,7 +411,7 @@
           <div class="scenario-equation" id="scenario-equation"></div>
         </div>
         <div class="scenario-lab-layout">
-          <div class="simulation-visual" id="simulation-visual" role="img"></div>
+          <div class="simulation-visual" id="simulation-visual" role="region" aria-label="Interactive 3D application simulation"></div>
           <section class="scenario-input-panel" aria-label="Simulation input controls">
             <div class="scenario-input-heading"><strong>Set the input signals</strong><span id="scenario-input-count"></span></div>
             <div class="scenario-controls" id="scenario-controls"></div>
@@ -425,7 +426,7 @@
           </div>
         </div>
       </section>
-      <div class="note">These simplified Boolean models demonstrate logic only; they are not real vehicle, medical, appliance, building, or industrial control designs. Real systems need appropriate sensors, timing, diagnostics, redundancy, and certified safety engineering.</div>
+      <div class="note">The examples cover all eight basic gates and common combinations; real-world uses are illustrative, not an exhaustive list. These simplified Boolean models are not real vehicle, medical, appliance, building, or industrial control designs. Real systems need appropriate sensors, timing, diagnostics, redundancy, and certified safety engineering.</div>
     </section>
   </main>
 
@@ -786,6 +787,126 @@
         equation: "Brake light = braking ∧ battery_ok ∧ auto_mode",
         evaluate: x => x[0] && x[1] && x[2],
         on: "Bright brake-light output is active", off: "Brake light stays at its normal setting"
+      },
+      {
+        id: "nand-access-alert", category: "Safety & security", icon: "🔐", title: "NAND access alert",
+        description: "An alert is requested unless both the door and the credential checks are valid.",
+        labels: ["Door secure", "Credential valid"],
+        demoInputs: [true, false],
+        equation: "Alert = ¬(door_secure ∧ credential_valid)",
+        gateTypes: ["NAND"],
+        evaluate: x => !(x[0] && x[1]),
+        on: "The access alert is active", off: "Both checks pass; no alert is requested"
+      },
+      {
+        id: "nor-all-clear", category: "Safety & security", icon: "🟢", title: "NOR all-clear indicator",
+        description: "A standby indicator turns on only when neither alarm nor fault is present.",
+        labels: ["Alarm present", "System fault"],
+        demoInputs: [false, false],
+        equation: "All-clear = ¬(alarm ∨ fault)",
+        gateTypes: ["NOR"],
+        evaluate: x => !(x[0] || x[1]),
+        on: "All-clear indicator is on", off: "Alarm or fault prevents the all-clear"
+      },
+      {
+        id: "xnor-sensor-agreement", category: "Industry & utilities", icon: "⚖️", title: "XNOR sensor agreement",
+        description: "Two independent digital sensors agree when both report the same state.",
+        labels: ["Sensor A state", "Sensor B state"],
+        demoInputs: [true, true],
+        equation: "Agree = A ≡ B",
+        gateTypes: ["XNOR"],
+        evaluate: x => x[0] === x[1],
+        on: "Sensor readings agree", off: "Sensor readings disagree"
+      },
+      {
+        id: "buffer-signal-repeater", category: "Computing", icon: "📡", title: "Buffer signal repeater",
+        description: "A buffer reproduces a valid controller signal for a downstream indicator or logic stage.",
+        labels: ["Controller signal"],
+        demoInputs: [true],
+        equation: "Output = Input",
+        gateTypes: ["BUFFER"],
+        evaluate: x => x[0],
+        on: "The signal is passed through", off: "No active signal to repeat"
+      },
+      {
+        id: "half-adder-sum", category: "Computing", icon: "➕", title: "Half-adder: sum bit",
+        description: "The XOR stage produces the sum bit for two binary inputs; see the matching carry example too.",
+        labels: ["Bit A", "Bit B"],
+        demoInputs: [true, false],
+        equation: "Sum = A ⊕ B",
+        gateTypes: ["XOR"],
+        evaluate: x => x[0] !== x[1],
+        on: "Sum bit is 1", off: "Sum bit is 0"
+      },
+      {
+        id: "half-adder-carry", category: "Computing", icon: "↗", title: "Half-adder: carry bit",
+        description: "The AND stage produces a carry only when both input bits are 1.",
+        labels: ["Bit A", "Bit B"],
+        demoInputs: [true, true],
+        equation: "Carry = A ∧ B",
+        gateTypes: ["AND"],
+        evaluate: x => x[0] && x[1],
+        on: "Carry bit is 1", off: "Carry bit is 0"
+      },
+      {
+        id: "full-adder-sum", category: "Computing", icon: "∑", title: "Full-adder: sum bit",
+        description: "Two XOR stages combine two data bits and an incoming carry to produce the sum bit.",
+        labels: ["Bit A", "Bit B", "Carry in"],
+        demoInputs: [true, false, false],
+        equation: "Sum = A ⊕ B ⊕ Carry_in",
+        gateTypes: ["XOR", "XOR"],
+        evaluate: x => (x[0] !== x[1]) !== x[2],
+        on: "Full-adder sum bit is 1", off: "Full-adder sum bit is 0"
+      },
+      {
+        id: "full-adder-carry", category: "Computing", icon: "⤴", title: "Full-adder: carry out",
+        description: "A two-of-three majority function produces carry when at least two inputs are 1.",
+        labels: ["Bit A", "Bit B", "Carry in"],
+        demoInputs: [true, true, false],
+        equation: "Carry_out = (A ∧ B) ∨ (A ∧ C) ∨ (B ∧ C)",
+        gateTypes: ["AND", "AND", "AND", "OR"],
+        evaluate: x => (x[0] && x[1]) || (x[0] && x[2]) || (x[1] && x[2]),
+        on: "A carry is sent to the next bit", off: "No carry is sent to the next bit"
+      },
+      {
+        id: "nand-only-and", category: "Computing", icon: "🧩", title: "Build AND using NAND gates",
+        description: "NAND is universal: a second NAND stage inverts the first NAND result to recreate AND.",
+        labels: ["Input A", "Input B"],
+        demoInputs: [true, true],
+        equation: "AND = NAND(NAND(A, B), NAND(A, B))",
+        gateTypes: ["NAND", "NAND"],
+        evaluate: x => !(!(x[0] && x[1]) && !(x[0] && x[1])),
+        on: "The NAND-only network outputs 1", off: "The NAND-only network outputs 0"
+      },
+      {
+        id: "nor-only-or", category: "Computing", icon: "🧩", title: "Build OR using NOR gates",
+        description: "NOR is universal: invert each input with NOR, then NOR those results to recreate OR.",
+        labels: ["Input A", "Input B"],
+        demoInputs: [true, false],
+        equation: "OR = NOR(NOR(A, A), NOR(B, B))",
+        gateTypes: ["NOR", "NOR", "NOR"],
+        evaluate: x => x[0] || x[1],
+        on: "The NOR-only network outputs 1", off: "The NOR-only network outputs 0"
+      },
+      {
+        id: "active-low-indicator", category: "Home & appliances", icon: "🔌", title: "Active-low status indicator",
+        description: "A NOT gate converts an active-low controller line into a positive-logic indicator signal.",
+        labels: ["Active-low input"],
+        demoInputs: [false],
+        equation: "Indicator = ¬Input",
+        gateTypes: ["NOT"],
+        evaluate: x => !x[0],
+        on: "The positive-logic indicator is on", off: "The positive-logic indicator is off"
+      },
+      {
+        id: "interlocked-run-request", category: "Industry & utilities", icon: "⚙️", title: "Interlocked run request",
+        description: "A run request needs a start button and a clear safety interlock, or an authorized override.",
+        labels: ["Start pressed", "Interlock clear", "Authorized override"],
+        demoInputs: [true, true, false],
+        equation: "Run = (start ∧ interlock_clear) ∨ override",
+        gateTypes: ["AND", "OR"],
+        evaluate: x => (x[0] && x[1]) || x[2],
+        on: "The simplified run request is active", off: "The simplified run request is inactive"
       }
     ];
     const circuitInputLabels = ["A", "B", "C", "D", "E", "F"];
@@ -796,6 +917,8 @@
     let outputSource = "G1";
     let selectedScenario = scenarios[0];
     let scenarioInputs = [...scenarios[0].demoInputs];
+    let circuit3dRenderer = null;
+    let scenario3dRenderer = null;
     const $ = id => document.getElementById(id);
     function renderGateCards() {
       $("gate-grid").innerHTML = gateCards.map(([name, text]) => `
@@ -898,28 +1021,417 @@
       return `Y = ${sourceExpression(outputSource, expressions)}`;
     }
 
-    function renderCircuitScene(values, output) {
-      const sourceName = source => {
-        if (source === "0") return "0";
-        if (source === "1") return "1";
-        if (circuitInputNames().includes(source)) return source;
-        const index = circuit.findIndex(stage => `G${stage.id}` === source);
-        return index < 0 ? source : `G${index + 1}`;
+    function compile3dShader(gl, type, source) {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        const message = gl.getShaderInfoLog(shader) || "Unknown WebGL shader error";
+        gl.deleteShader(shader);
+        throw new Error(message);
+      }
+      return shader;
+    }
+
+    function create3dBox(gl) {
+      const faces = [
+        { n: [0, 0, 1], p: [[-.5, -.5, .5], [.5, -.5, .5], [.5, .5, .5], [-.5, .5, .5]] },
+        { n: [0, 0, -1], p: [[.5, -.5, -.5], [-.5, -.5, -.5], [-.5, .5, -.5], [.5, .5, -.5]] },
+        { n: [0, 1, 0], p: [[-.5, .5, .5], [.5, .5, .5], [.5, .5, -.5], [-.5, .5, -.5]] },
+        { n: [0, -1, 0], p: [[-.5, -.5, -.5], [.5, -.5, -.5], [.5, -.5, .5], [-.5, -.5, .5]] },
+        { n: [1, 0, 0], p: [[.5, -.5, .5], [.5, -.5, -.5], [.5, .5, -.5], [.5, .5, .5]] },
+        { n: [-1, 0, 0], p: [[-.5, -.5, -.5], [-.5, -.5, .5], [-.5, .5, .5], [-.5, .5, -.5]] }
+      ];
+      const positions = [];
+      faces.forEach(face => {
+        const [a, b, c, d] = face.p;
+        [[a, b, c], [a, c, d]].forEach(triangle => triangle.forEach(point => positions.push({ point, normal: face.n })));
+      });
+      const vertices = [];
+      positions.forEach(({ point, normal }) => vertices.push(...point, ...normal));
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+      return { buffer, count: positions.length };
+    }
+
+    function create3dSphere(gl) {
+      const positions = [];
+      const rows = 10;
+      const columns = 14;
+      const point = (row, column) => {
+        const phi = Math.PI * row / rows;
+        const theta = Math.PI * 2 * column / columns;
+        return [Math.sin(phi) * Math.cos(theta) * .5, Math.cos(phi) * .5, Math.sin(phi) * Math.sin(theta) * .5];
       };
-      const signal = (name, value, extraClass) => `<div class="scene-signal${value ? " high" : ""}${extraClass ? ` ${extraClass}` : ""}"><strong>${name} · ${Number(value)}</strong><span>${value ? "HIGH" : "LOW"}</span></div>`;
-      const stages = circuit.map((stage, index) => {
+      for (let row = 0; row < rows; row++) {
+        for (let column = 0; column < columns; column++) {
+          const a = point(row, column);
+          const b = point(row + 1, column);
+          const c = point(row + 1, column + 1);
+          const d = point(row, column + 1);
+          [a, b, c, a, c, d].forEach(vertex => positions.push(vertex));
+        }
+      }
+      const vertices = [];
+      positions.forEach(vertex => vertices.push(...vertex, ...vertex));
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+      return { buffer, count: positions.length };
+    }
+
+    function multiply3dMatrices(a, b) {
+      const result = new Float32Array(16);
+      for (let column = 0; column < 4; column++) {
+        for (let row = 0; row < 4; row++) {
+          for (let index = 0; index < 4; index++) result[column * 4 + row] += a[index * 4 + row] * b[column * 4 + index];
+        }
+      }
+      return result;
+    }
+
+    function transform3d(position, rotation, scale) {
+      const [x, y, z] = position;
+      const angle = rotation[0];
+      const [scaleX, scaleY, scaleZ] = scale;
+      const translation = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+      const rotate = new Float32Array([Math.cos(angle), Math.sin(angle), 0, 0, -Math.sin(angle), Math.cos(angle), 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+      const scaleMatrix = new Float32Array([scaleX, 0, 0, 0, 0, scaleY, 0, 0, 0, 0, scaleZ, 0, 0, 0, 0, 1]);
+      return multiply3dMatrices(translation, multiply3dMatrices(rotate, scaleMatrix));
+    }
+
+    function perspective3d(fieldOfView, aspect, near, far) {
+      const f = 1 / Math.tan(fieldOfView / 2);
+      return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
+    }
+
+    function lookAt3d(eye, target) {
+      const normalize = vector => {
+        const length = Math.hypot(...vector) || 1;
+        return vector.map(value => value / length);
+      };
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const subtract = (a, b) => a.map((value, index) => value - b[index]);
+      const z = normalize(subtract(eye, target));
+      const x = normalize(cross([0, 1, 0], z));
+      const y = cross(z, x);
+      return new Float32Array([
+        x[0], y[0], z[0], 0, x[1], y[1], z[1], 0,
+        x[2], y[2], z[2], 0, -x[0] * eye[0] - x[1] * eye[1] - x[2] * eye[2],
+        -y[0] * eye[0] - y[1] * eye[1] - y[2] * eye[2],
+        -z[0] * eye[0] - z[1] * eye[1] - z[2] * eye[2], 1
+      ]);
+    }
+
+    function create3dRenderer(canvas, labelsLayer, stage, resetButton) {
+      let gl;
+      try {
+        gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+      } catch (error) {
+        console.warn("WebGL could not be initialized for this simulation.", error);
+        return null;
+      }
+      if (!gl) {
+        console.info("WebGL is unavailable; showing the labeled circuit fallback.");
+        return null;
+      }
+      const vertexSource = `
+        attribute vec3 aPosition;
+        attribute vec3 aNormal;
+        uniform mat4 uModel;
+        uniform mat4 uViewProjection;
+        uniform vec3 uColor;
+        uniform float uGlow;
+        varying vec3 vNormal;
+        varying vec3 vColor;
+        void main() {
+          vNormal = normalize(mat3(uModel) * aNormal);
+          vColor = uColor;
+          gl_Position = uViewProjection * uModel * vec4(aPosition, 1.0);
+        }`;
+      const fragmentSource = `
+        precision mediump float;
+        uniform float uGlow;
+        varying vec3 vNormal;
+        varying vec3 vColor;
+        void main() {
+          float light = 0.48 + 0.52 * max(dot(normalize(vNormal), normalize(vec3(-0.4, 0.8, 0.7))), 0.0);
+          gl_FragColor = vec4(vColor * light + vColor * uGlow, 1.0);
+        }`;
+      let program;
+      try {
+        const vertexShader = compile3dShader(gl, gl.VERTEX_SHADER, vertexSource);
+        const fragmentShader = compile3dShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
+        program = gl.createProgram();
+        gl.attachShader(program, vertexShader);
+        gl.attachShader(program, fragmentShader);
+        gl.linkProgram(program);
+        gl.deleteShader(vertexShader);
+        gl.deleteShader(fragmentShader);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || "Unknown WebGL program error");
+      } catch (error) {
+        console.error("Could not compile the 3D simulation renderer.", error);
+        return null;
+      }
+      const positionLocation = gl.getAttribLocation(program, "aPosition");
+      const normalLocation = gl.getAttribLocation(program, "aNormal");
+      const modelLocation = gl.getUniformLocation(program, "uModel");
+      const viewProjectionLocation = gl.getUniformLocation(program, "uViewProjection");
+      const colorLocation = gl.getUniformLocation(program, "uColor");
+      const glowLocation = gl.getUniformLocation(program, "uGlow");
+      const box = create3dBox(gl);
+      const sphere = create3dSphere(gl);
+      const state = { yaw: -.45, pitch: .48, zoom: 1, scene: { nodes: [], wires: [] }, animatedAt: 0 };
+      let frame = 0;
+      let drag = null;
+      let disposed = false;
+      let wireLayer = null;
+      let wireElements = [];
+
+      function drawGeometry(geometry, model, color, glow) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, geometry.buffer);
+        gl.vertexAttribPointer(positionLocation, 3, gl.FLOAT, false, 24, 0);
+        gl.vertexAttribPointer(normalLocation, 3, gl.FLOAT, false, 24, 12);
+        gl.uniformMatrix4fv(modelLocation, false, model);
+        gl.uniform3fv(colorLocation, color);
+        gl.uniform1f(glowLocation, glow);
+        gl.drawArrays(gl.TRIANGLES, 0, geometry.count);
+      }
+
+      function draw() {
+        if (disposed) return;
+        frame = requestAnimationFrame(draw);
+        const width = Math.max(1, canvas.clientWidth);
+        const height = Math.max(1, canvas.clientHeight);
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.75);
+        const pixelWidth = Math.round(width * pixelRatio);
+        const pixelHeight = Math.round(height * pixelRatio);
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+          canvas.width = pixelWidth;
+          canvas.height = pixelHeight;
+        }
+        gl.viewport(0, 0, pixelWidth, pixelHeight);
+        gl.clearColor(.93, .96, .99, 1);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST);
+        gl.useProgram(program);
+        gl.enableVertexAttribArray(positionLocation);
+        gl.enableVertexAttribArray(normalLocation);
+
+        const nodes = state.scene.nodes;
+        if (!nodes.length) return;
+        const xs = nodes.map(node => node.position[0]);
+        const ys = nodes.map(node => node.position[1]);
+        const minX = Math.min(...xs);
+        const maxX = Math.max(...xs);
+        const minY = Math.min(...ys);
+        const maxY = Math.max(...ys);
+        const center = [(minX + maxX) / 2, (minY + maxY) / 2, 0];
+        const spanX = Math.max(4, maxX - minX + 2.4);
+        const spanY = Math.max(3, maxY - minY + 1.8);
+        const distance = Math.max(spanX * 1.55, spanY * 2, 6) / state.zoom;
+        const eye = [center[0] + Math.sin(state.yaw) * distance, center[1] + Math.sin(state.pitch) * distance, Math.cos(state.yaw) * distance];
+        const viewProjection = multiply3dMatrices(perspective3d(Math.PI / 4, width / height, .1, distance * 5), lookAt3d(eye, center));
+        gl.uniformMatrix4fv(viewProjectionLocation, false, viewProjection);
+        const elapsed = performance.now() - state.animatedAt;
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const animate = !reduceMotion && elapsed < 1450;
+        const project = position => {
+          const [x, y, z] = position;
+          const clipX = viewProjection[0] * x + viewProjection[4] * y + viewProjection[8] * z + viewProjection[12];
+          const clipY = viewProjection[1] * x + viewProjection[5] * y + viewProjection[9] * z + viewProjection[13];
+          const clipW = viewProjection[3] * x + viewProjection[7] * y + viewProjection[11] * z + viewProjection[15];
+          return clipW > 0 ? { x: (clipX / clipW * .5 + .5) * width, y: (-clipY / clipW * .5 + .5) * height } : null;
+        };
+        if (wireLayer) {
+          wireLayer.setAttribute("viewBox", `0 0 ${width} ${height}`);
+          state.scene.wires.forEach((wire, index) => {
+            const line = wireElements[index] && wireElements[index].line;
+            const start = project(wire.from);
+            const end = project(wire.to);
+            if (line && start && end) {
+              line.setAttribute("x1", start.x);
+              line.setAttribute("y1", start.y);
+              line.setAttribute("x2", end.x);
+              line.setAttribute("y2", end.y);
+              line.style.display = "block";
+              const pulse = wireElements[index].pulse;
+              if (wire.value && animate) {
+                const progress = (elapsed / 650 + index * .19) % 1;
+                pulse.setAttribute("cx", start.x + (end.x - start.x) * progress);
+                pulse.setAttribute("cy", start.y + (end.y - start.y) * progress);
+                pulse.style.display = "block";
+              } else pulse.style.display = "none";
+            } else if (line) line.style.display = "none";
+          });
+        }
+
+        const board = transform3d([center[0], center[1], -.35], [0, 0, 0, 0], [spanX, spanY, .18]);
+        drawGeometry(box, board, [.76, .82, .9], 0);
+        state.scene.wires.forEach((wire, index) => {
+          const dx = wire.to[0] - wire.from[0];
+          const dy = wire.to[1] - wire.from[1];
+          const length = Math.hypot(dx, dy);
+          const angle = Math.atan2(dy, dx);
+          const middle = [(wire.from[0] + wire.to[0]) / 2, (wire.from[1] + wire.to[1]) / 2, .27];
+          const model = transform3d(middle, [angle, 0, 0, 0], [length, .15, .12]);
+          drawGeometry(box, model, wire.value ? [.1, .56, .24] : [.25, .35, .49], wire.value && animate ? .12 : 0);
+          if (wire.value && animate) {
+            const progress = (elapsed / 650 + index * .19) % 1;
+            const pulsePosition = [wire.from[0] + dx * progress, wire.from[1] + dy * progress, .37];
+            drawGeometry(sphere, transform3d(pulsePosition, [0, 0, 0, 0], [.16, .16, .16]), [.12, .72, .3], .25);
+          }
+        });
+        nodes.forEach((node, index) => {
+          let color = node.type === "gate" ? [.22, .43, .73] : node.type === "output" ? (node.value ? [.12, .62, .28] : [.46, .52, .6]) : node.type === "constant" ? [.72, .48, .15] : node.value ? [.17, .48, .88] : [.5, .57, .67];
+          const pulse = animate && node.type === "gate" && node.value ? .08 + .08 * Math.sin(elapsed / 120 + index) : 0;
+          const position = node.position;
+          const boxScale = node.size || (node.type === "gate" ? [1.02, .72, .42] : [.66, .52, .36]);
+          const geometry = node.type === "output" ? sphere : box;
+          const scale = node.type === "output" ? [.48, .48, .48] : boxScale;
+          drawGeometry(geometry, transform3d([position[0], position[1], .13], [0, 0, 0, 0], scale), color, pulse + (node.type === "output" && node.value ? .18 : 0));
+          const label = labelsLayer.querySelectorAll(".webgl-object-label")[index];
+          if (!label) return;
+          const projected = project([position[0], position[1], .5]);
+          if (projected) {
+            label.style.left = `${projected.x}px`;
+            label.style.top = `${projected.y}px`;
+            label.style.display = "block";
+          } else label.style.display = "none";
+        });
+      }
+
+      function onPointerDown(event) {
+        drag = { x: event.clientX, y: event.clientY };
+        canvas.setPointerCapture(event.pointerId);
+      }
+      function onPointerMove(event) {
+        if (!drag) return;
+        state.yaw += (event.clientX - drag.x) * .009;
+        state.pitch = Math.max(-.15, Math.min(1.15, state.pitch + (event.clientY - drag.y) * .009));
+        drag = { x: event.clientX, y: event.clientY };
+      }
+      function onPointerUp() { drag = null; }
+      function onWheel(event) {
+        event.preventDefault();
+        state.zoom = Math.max(.65, Math.min(1.9, state.zoom * (event.deltaY < 0 ? 1.08 : .92)));
+      }
+      function resetView() { state.yaw = -.45; state.pitch = .48; state.zoom = 1; }
+      function onContextLost(event) {
+        event.preventDefault();
+        cancelAnimationFrame(frame);
+        disposed = true;
+        stage.classList.add("webgl-unavailable");
+        stage.querySelector(".scene-fallback").textContent = "The 3D graphics context was lost. The input/output labels below remain available.";
+      }
+      canvas.addEventListener("pointerdown", onPointerDown);
+      canvas.addEventListener("pointermove", onPointerMove);
+      canvas.addEventListener("pointerup", onPointerUp);
+      canvas.addEventListener("pointercancel", onPointerUp);
+      canvas.addEventListener("wheel", onWheel, { passive: false });
+      canvas.addEventListener("webglcontextlost", onContextLost);
+      resetButton.addEventListener("click", resetView);
+      gl.enable(gl.DEPTH_TEST);
+      frame = requestAnimationFrame(draw);
+      return {
+        update(scene, animate) {
+          state.scene = scene;
+          state.animatedAt = animate ? performance.now() : -Infinity;
+          labelsLayer.replaceChildren();
+          wireLayer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          wireLayer.setAttribute("class", "webgl-wire-layer");
+          wireElements = scene.wires.map(wire => {
+            const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            if (wire.value) line.setAttribute("class", "is-high");
+            const pulse = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            pulse.setAttribute("r", "4");
+            wireLayer.append(line, pulse);
+            return { line, pulse };
+          });
+          labelsLayer.appendChild(wireLayer);
+          scene.nodes.forEach(node => {
+            const label = document.createElement("span");
+            label.className = `webgl-object-label${node.value ? " is-high" : ""}`;
+            label.textContent = `${node.label} · ${Number(node.value)}`;
+            labelsLayer.appendChild(label);
+          });
+        },
+        dispose() {
+          disposed = true;
+          cancelAnimationFrame(frame);
+          canvas.removeEventListener("pointerdown", onPointerDown);
+          canvas.removeEventListener("pointermove", onPointerMove);
+          canvas.removeEventListener("pointerup", onPointerUp);
+          canvas.removeEventListener("pointercancel", onPointerUp);
+          canvas.removeEventListener("wheel", onWheel);
+          canvas.removeEventListener("webglcontextlost", onContextLost);
+          resetButton.removeEventListener("click", resetView);
+          gl.deleteBuffer(box.buffer);
+          gl.deleteBuffer(sphere.buffer);
+          gl.deleteProgram(program);
+        }
+      };
+    }
+
+    function renderCircuitScene(values, output) {
+      const inputNames = circuitInputNames();
+      const inputX = -Math.max(1.7, circuit.length * .55);
+      const nodes = inputNames.map((name, index) => ({
+        id: name, label: name, value: Boolean(circuitInputs[name]), type: "input",
+        position: [inputX, (inputNames.length - 1) * .38 - index * .76, 0], size: [.68, .52, .36]
+      }));
+      const nodeById = new Map(nodes.map(node => [node.id, node]));
+      const wires = [];
+      const usedConstants = [...new Set([...circuit.flatMap(stage => [stage.a, gates[stage.gate].inputs === 2 ? stage.b : null]), outputSource].filter(source => source === "0" || source === "1"))];
+      usedConstants.forEach((source, index) => {
+        const node = { id: source, label: `CONST ${source}`, value: source === "1", type: "constant", position: [inputX - 1.05, index ? -.48 : .48, 0], size: [.72, .48, .34] };
+        nodes.push(node);
+        nodeById.set(source, node);
+      });
+      circuit.forEach((stage, index) => {
+        const gateX = index * 1.55;
+        const gateValue = Boolean(values[`G${stage.id}`]);
+        const gateNode = { id: `G${stage.id}`, label: stage.gate, value: gateValue, type: "gate", position: [gateX, 0, 0], size: [1.02, .72, .42] };
+        nodes.push(gateNode);
         const sources = [stage.a];
         if (gates[stage.gate].inputs === 2) sources.push(stage.b);
-        const pinValues = sources.map(source => `${sourceName(source)}:${Number(getSourceValue(source, values))}`).join(" · ");
-        const stageOutput = Boolean(values[`G${stage.id}`]);
-        return `${index ? '<span class="scene-separator" aria-hidden="true">→</span>' : ""}
-          <div class="scene-stage"><div class="scene-chip"><strong>${stage.gate}</strong><span>Y = ${Number(stageOutput)}</span></div><span class="scene-pins">${pinValues}</span></div>`;
-      }).join("");
-      const selectedName = sourceName(outputSource);
-      const inputSignals = circuitInputNames().map(name => signal(name, circuitInputs[name], "")).join('<span class="scene-separator" aria-hidden="true">·</span>');
-      $("circuit-scene").innerHTML = `<div class="scene-caption">Gate stages in processing order · pin labels show their selected signal sources</div>
-        <div class="scene-track">${inputSignals}
-        ${stages}${signal(`Y ${selectedName}`, output, "scene-output")}</div>`;
+        sources.forEach((source, sourceIndex) => {
+          const sourceNode = nodeById.get(source);
+          if (!sourceNode) return;
+          const pinY = sources.length === 1 ? 0 : sourceIndex === 0 ? .2 : -.2;
+          wires.push({
+            from: [sourceNode.position[0] + (sourceNode.size[0] || .65) / 2, sourceNode.position[1], .27],
+            to: [gateX - .52, pinY, .27],
+            value: getSourceValue(source, values)
+          });
+        });
+        nodeById.set(`G${stage.id}`, gateNode);
+      });
+      const outputNode = { id: "output", label: "Y", value: Boolean(output), type: "output", position: [Math.max(1.85, (circuit.length - 1) * 1.55 + 1.85), 0, 0], size: [.56, .56, .56] };
+      const outputSourceNode = nodeById.get(outputSource);
+      if (outputSourceNode) {
+        wires.push({
+          from: [outputSourceNode.position[0] + (outputSourceNode.size[0] || .65) / 2, outputSourceNode.position[1], .27],
+          to: [outputNode.position[0] - .28, 0, .27],
+          value: Boolean(output)
+        });
+      }
+      nodes.push(outputNode);
+      const scene = $("circuit-scene");
+      if (!scene.dataset.rendererCreated) {
+        scene.innerHTML = `<div class="scene-toolbar"><span class="scene-caption">3D circuit board · drag to orbit · scroll to zoom</span><button class="scene-reset" id="builder-reset-view" type="button">Reset view</button></div>
+          <div class="webgl-stage" id="builder-3d-stage"><canvas id="builder-circuit-canvas" aria-label="Interactive 3D logic circuit"></canvas><div class="webgl-label-layer" id="builder-3d-labels"></div><div class="scene-fallback">Interactive 3D graphics are unavailable in this browser. The live circuit inputs, gates, and output are listed below.</div></div>
+          <div class="scene-legend" id="builder-scene-legend"></div>`;
+        scene.dataset.rendererCreated = "true";
+        circuit3dRenderer = create3dRenderer($("builder-circuit-canvas"), $("builder-3d-labels"), $("builder-3d-stage"), $("builder-reset-view"));
+        if (!circuit3dRenderer) {
+          $("builder-3d-stage").classList.add("webgl-unavailable");
+          $("builder-reset-view").disabled = true;
+        }
+      }
+      $("builder-scene-legend").innerHTML = nodes.map(node => `<span class="${node.value ? "is-high" : ""}">${node.label} = ${Number(node.value)}</span>`).join("");
+      if (circuit3dRenderer) circuit3dRenderer.update({ nodes, wires }, true);
     }
 
     function updateCircuit() {
@@ -981,32 +1493,52 @@
       const operators = [...new Set((scenario.equation.match(/[∧∨⊕¬]/g) || []).map(operator => ({
         "∧": "AND", "∨": "OR", "⊕": "XOR", "¬": "NOT"
       }[operator])))];
-      const gateLabels = operators.length ? operators : ["LOGIC"];
+      const gateLabels = scenario.gateTypes || (operators.length ? operators : ["LOGIC"]);
       const visual = $("simulation-visual");
       visual.setAttribute("aria-label", `${scenario.title} circuit. Inputs feed the ${gateLabels.join(", ")} logic block and produce output ${Number(active)}.`);
-      visual.innerHTML = `
-        <div class="simulation-board${animate ? " is-running" : ""}" data-output="${Number(active)}">
-          <div class="simulation-board-heading"><span>3D logic simulation</span><span class="${active ? "board-live" : ""}">${active ? "OUTPUT ACTIVE" : "OUTPUT LOW"}</span></div>
-          <div class="simulation-flow">
-            <div class="sim-input-rack">${scenario.labels.map((label, index) => `
-              <div class="sim-input-node${scenarioInputs[index] ? " is-high" : ""}">
-                <strong>I${index + 1} · ${Number(scenarioInputs[index])}</strong><span>${label}</span>
-              </div>`).join("")}</div>
-            <div class="sim-wire${scenarioInputs.some(Boolean) ? " is-high" : ""}"><span class="signal-pulse"></span></div>
-            <div class="logic-cube-wrap">
-              <div class="logic-cube"><small>LOGIC GATES</small><strong>DECISION</strong><span class="logic-gate-list">${gateLabels.map(gate => `<span>${gate}</span>`).join("")}</span></div>
-            </div>
-            <div class="sim-wire${active ? " is-high" : ""}"><span class="signal-pulse"></span></div>
-            <div class="sim-output-node${active ? " is-high" : ""}"><span class="sim-output-light"></span><strong>Y · ${Number(active)}</strong></div>
-          </div>
-          <p class="simulation-caption">Input signals → logic gates → output</p>
+      if (!visual.dataset.rendererCreated) {
+        visual.innerHTML = `<div class="simulation-board">
+          <div class="simulation-board-heading"><span>Interactive 3D application circuit</span><span id="scenario-output-status"></span></div>
+          <div class="scene-toolbar"><span class="scene-caption">Drag to orbit · scroll to zoom</span><button class="scene-reset" id="scenario-reset-view" type="button">Reset view</button></div>
+          <div class="webgl-stage" id="scenario-3d-stage"><canvas id="scenario-circuit-canvas" aria-label="Interactive 3D application circuit"></canvas><div class="webgl-label-layer" id="scenario-3d-labels"></div><div class="scene-fallback">Interactive 3D graphics are unavailable in this browser. The input/output signals and gate network are listed below.</div></div>
+          <div class="scene-legend" id="scenario-scene-legend"></div>
+          <p class="simulation-caption" id="scenario-scene-caption"></p>
         </div>`;
-      if (animate) {
-        const board = visual.querySelector(".simulation-board");
-        board.classList.remove("is-running");
-        void board.offsetWidth;
-        board.classList.add("is-running");
+        visual.dataset.rendererCreated = "true";
+        scenario3dRenderer = create3dRenderer($("scenario-circuit-canvas"), $("scenario-3d-labels"), $("scenario-3d-stage"), $("scenario-reset-view"));
+        if (!scenario3dRenderer) {
+          $("scenario-3d-stage").classList.add("webgl-unavailable");
+          $("scenario-reset-view").disabled = true;
+        }
       }
+      const gateNodeLabel = gateLabels.length === 1 ? gateLabels[0] : "LOGIC NET";
+      const inputs = scenario.labels.map((label, index) => ({
+        id: `I${index + 1}`, label: `I${index + 1}`, value: Boolean(scenarioInputs[index]), type: "input",
+        position: [-2.25, (scenario.labels.length - 1) * .36 - index * .72, 0], size: [.68, .52, .36]
+      }));
+      const gateNode = { id: "G", label: gateNodeLabel, value: active, type: "gate", position: [0, 0, 0], size: [1.18, .8, .42] };
+      const outputNode = { id: "Y", label: "Y", value: active, type: "output", position: [2.25, 0, 0], size: [.56, .56, .56] };
+      const wires = inputs.map((node, index) => ({
+        from: [node.position[0] + .34, node.position[1], .27],
+        to: [-.6, (inputs.length === 1 ? 0 : (inputs.length - 1) * .11 - index * .22), .27],
+        value: node.value
+      }));
+      wires.push({ from: [.6, 0, .27], to: [1.97, 0, .27], value: active });
+      $("scenario-output-status").textContent = active ? "OUTPUT ACTIVE" : "OUTPUT LOW";
+      $("scenario-output-status").classList.toggle("board-live", active);
+      $("scenario-scene-caption").textContent = `Inputs → ${gateLabels.join(" + ")} → output Y`;
+      const legend = $("scenario-scene-legend");
+      legend.replaceChildren();
+      inputs.forEach((node, index) => {
+        const chip = document.createElement("span");
+        chip.className = node.value ? "is-high" : "";
+        chip.textContent = `${node.label} ${scenario.labels[index]} = ${Number(node.value)}`;
+        legend.appendChild(chip);
+      });
+      const gateChip = document.createElement("span");
+      gateChip.textContent = `Gate network: ${gateLabels.join(" + ")}`;
+      legend.appendChild(gateChip);
+      if (scenario3dRenderer) scenario3dRenderer.update({ nodes: [...inputs, gateNode, outputNode], wires }, animate);
       $("scenario-result-title").textContent = active ? "Output: 1" : "Output: 0";
       $("scenario-result-text").textContent = active ? scenario.on : scenario.off;
       renderScenarios();
