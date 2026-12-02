@@ -188,8 +188,9 @@
     .signal-pulse { position: absolute; top: -3px; left: 0; width: 11px; height: 11px; border-radius: 50%; background: #aeb8c6; opacity: .35; }
     .sim-wire.is-high .signal-pulse { background: #34a853; opacity: 1; box-shadow: 0 0 10px #34a853aa; }
     .logic-cube-wrap { display: grid; justify-items: center; gap: 12px; padding: 10px 0; }
-    .logic-cube { position: relative; display: grid; width: min(100%, 126px); min-height: 105px; place-content: center; gap: 7px; padding: 13px 8px; border: 1px solid #7598c8; border-radius: 12px; color: #fff; background: linear-gradient(145deg, #6096dc 0%, #3473c5 54%, #1a559f 100%); box-shadow: 0 9px 0 #c5d5e9, 0 15px 19px #24589b2e, inset 0 1px #ffffff80; transform: perspective(480px) rotateY(-13deg) rotateX(6deg); transition: box-shadow .25s, filter .25s; text-align: center; }
+    .logic-cube { position: relative; display: grid; width: min(100%, 126px); min-height: 105px; place-content: center; gap: 7px; padding: 13px 8px; border: 1px solid #7598c8; border-radius: 12px; color: #fff; background: linear-gradient(145deg, #6096dc 0%, #3473c5 54%, #1a559f 100%); box-shadow: 0 9px 0 #c5d5e9, 0 15px 19px #24589b2e, inset 0 1px #ffffff80; transform: perspective(480px) rotateY(-13deg) rotateX(6deg); transform-style: preserve-3d; transition: box-shadow .25s, filter .25s; text-align: center; }
     .logic-cube::before { position: absolute; top: -11px; right: 7px; left: 7px; height: 11px; border: 1px solid #91b1db; border-bottom: 0; border-radius: 8px 8px 0 0; background: linear-gradient(90deg, #83abe0, #5c8fd0); content: ""; transform: skewX(-38deg); transform-origin: bottom; }
+    .logic-cube::after { position: absolute; top: 5px; right: -9px; bottom: 5px; width: 9px; border: 1px solid #174e9e; border-left: 0; border-radius: 0 6px 6px 0; background: linear-gradient(180deg, #225eaa, #143f7b); content: ""; transform: skewY(-12deg); transform-origin: left; }
     .logic-cube strong { font-size: 14px; letter-spacing: .04em; }
     .logic-cube small { color: #e3efff; font-size: 8px; font-weight: 650; letter-spacing: .08em; }
     .logic-gate-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
@@ -200,10 +201,17 @@
     .sim-output-node.is-high { border-color: #a8d5b3; color: var(--green); background: #f4fbf5; }
     .sim-output-node.is-high .sim-output-light { border-color: #34a853; background: #34a853; box-shadow: 0 0 0 4px #e6f4ea, 0 0 14px #34a85388; }
     .simulation-board.is-running .signal-pulse { animation: signal-travel .8s ease-out both; }
-    .simulation-board.is-running .logic-cube { filter: brightness(1.13); box-shadow: 0 9px 0 #c5d5e9, 0 0 23px #4285f477, inset 0 1px #ffffffa0; }
+    .simulation-board.is-running .simulation-flow > .sim-wire:nth-child(4) .signal-pulse { animation-delay: .35s; }
+    .simulation-board.is-running .sim-input-node.is-high { animation: input-lift .45s ease-out both; }
+    .simulation-board.is-running .sim-input-node:nth-child(2) { animation-delay: .08s; }
+    .simulation-board.is-running .sim-input-node:nth-child(3) { animation-delay: .16s; }
+    .simulation-board.is-running .sim-input-node:nth-child(4) { animation-delay: .24s; }
+    .simulation-board.is-running .logic-cube { animation: gate-activate 1s cubic-bezier(.2,.8,.25,1) both; filter: brightness(1.13); box-shadow: 0 9px 0 #c5d5e9, 0 0 23px #4285f477, inset 0 1px #ffffffa0; }
     .simulation-board.is-running .sim-output-light { animation: output-pop .55s .45s ease-out both; }
     @keyframes signal-travel { from { left: 0; opacity: .35; } to { left: calc(100% - 11px); opacity: 1; } }
     @keyframes output-pop { 0% { transform: scale(.75); } 65% { transform: scale(1.25); } 100% { transform: scale(1); } }
+    @keyframes input-lift { 0% { transform: translateZ(0); } 55% { transform: translateZ(10px) scale(1.04); } 100% { transform: translateZ(0); } }
+    @keyframes gate-activate { 0% { transform: perspective(480px) rotateY(-13deg) rotateX(6deg) translateZ(0); } 45% { transform: perspective(480px) rotateY(8deg) rotateX(-4deg) translateZ(18px); } 75% { transform: perspective(480px) rotateY(-4deg) rotateX(2deg) translateZ(7px); } 100% { transform: perspective(480px) rotateY(-13deg) rotateX(6deg) translateZ(0); } }
     .simulation-caption { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.4; text-align: center; }
     .scenario-input-panel { display: grid; align-content: start; gap: 12px; padding: 15px; }
     .scenario-input-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
@@ -286,7 +294,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
-      .simulation-board.is-running .signal-pulse, .simulation-board.is-running .logic-cube, .simulation-board.is-running .sim-output-light { animation: none !important; }
+      .simulation-board.is-running .signal-pulse, .simulation-board.is-running .sim-input-node, .simulation-board.is-running .logic-cube, .simulation-board.is-running .sim-output-light { animation: none !important; }
     }
   </style>
 </head>
@@ -386,7 +394,7 @@
       <div class="section-heading scenario-heading">
         <div><h2 id="applications-title">Real-world application simulations</h2><p>Explore examples from transport, home appliances, safety, utilities, industry, and computing.</p></div>
         <div class="scenario-tools">
-          <span class="count-label" id="simulation-count">27 simulations</span>
+          <span class="count-label" id="simulation-count">37 simulations</span>
           <label class="sr-only" for="scenario-category">Filter simulations by application area</label>
           <select class="scenario-filter" id="scenario-category" aria-label="Filter simulations by application area">
             <option value="">All application areas</option>
@@ -688,6 +696,96 @@
         equation: "Cool = enabled ∧ warm ∧ door_closed",
         evaluate: x => x[0] && x[1] && x[2],
         on: "Cooling request is active", off: "Cooling request is off"
+      },
+      {
+        id: "solar-garden-light", category: "Home & appliances", icon: "☀", title: "Solar garden light",
+        description: "A garden lamp turns on when it is dark and its rechargeable battery is ready.",
+        labels: ["Dark outside", "Battery charged"],
+        demoInputs: [true, true],
+        equation: "Light = dark ∧ battery_charged",
+        evaluate: x => x[0] && x[1],
+        on: "Garden light is on", off: "Garden light is off"
+      },
+      {
+        id: "pet-feeder", category: "Home & appliances", icon: "🐾", title: "Automatic pet feeder",
+        description: "A portion is requested when feeding time arrives, food is available, and the lid sensor is clear.",
+        labels: ["Meal time", "Food available", "Lid sensor clear"],
+        demoInputs: [true, true, true],
+        equation: "Dispense = meal_time ∧ food_available ∧ lid_clear",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "A feeding portion is requested", off: "Feeding is waiting"
+      },
+      {
+        id: "rain-window", category: "Home & appliances", icon: "🌧", title: "Rain-sensing window alert",
+        description: "A close-window alert is raised when rain is detected while the window is open and monitoring is enabled.",
+        labels: ["Rain detected", "Window open", "Monitoring enabled"],
+        demoInputs: [true, true, true],
+        equation: "Alert = rain ∧ window_open ∧ monitoring",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Close-window alert is active", off: "No close-window alert"
+      },
+      {
+        id: "thermostat-fan", category: "Home & appliances", icon: "🌀", title: "Room ventilation fan",
+        description: "A fan request needs a warm room and an enabled fan, and pauses when a window is open.",
+        labels: ["Room above target", "Fan enabled", "Window open"],
+        demoInputs: [true, true, false],
+        equation: "Fan = warm ∧ enabled ∧ ¬window_open",
+        evaluate: x => x[0] && x[1] && !x[2],
+        on: "Ventilation fan is requested", off: "Ventilation fan is off"
+      },
+      {
+        id: "printer-ready", category: "Computing", icon: "🖨", title: "Printer ready indicator",
+        description: "The ready light turns on when the printer has power, paper, a closed cover, and no jam.",
+        labels: ["Power on", "Paper loaded", "Cover closed", "No paper jam"],
+        demoInputs: [true, true, true, true],
+        equation: "Ready = power ∧ paper ∧ cover_closed ∧ no_jam",
+        evaluate: x => x[0] && x[1] && x[2] && x[3],
+        on: "Printer is ready", off: "Printer needs attention"
+      },
+      {
+        id: "laptop-sleep", category: "Computing", icon: "💻", title: "Laptop sleep request",
+        description: "A simplified sleep request follows a closed lid and idle timeout, unless presentation mode is active.",
+        labels: ["Lid closed", "Idle timeout", "Presentation mode"],
+        demoInputs: [true, true, false],
+        equation: "Sleep = lid_closed ∧ idle ∧ ¬presentation",
+        evaluate: x => x[0] && x[1] && !x[2],
+        on: "Sleep mode is requested", off: "Laptop stays awake"
+      },
+      {
+        id: "memory-write", category: "Computing", icon: "▦", title: "Memory write enable",
+        description: "A simplified memory write signal requires the chip and write request, and is blocked by write protection.",
+        labels: ["Memory selected", "Write requested", "Write protected"],
+        demoInputs: [true, true, false],
+        equation: "Write = selected ∧ requested ∧ ¬protected",
+        evaluate: x => x[0] && x[1] && !x[2],
+        on: "Write enable is active", off: "Write is blocked"
+      },
+      {
+        id: "solar-charge", category: "Industry & utilities", icon: "🔆", title: "Solar battery charging request",
+        description: "Charging is requested when sunlight is available, the battery needs charge, and the battery is healthy.",
+        labels: ["Sun available", "Battery needs charge", "Battery healthy"],
+        demoInputs: [true, true, true],
+        equation: "Charge = sun ∧ needs_charge ∧ battery_ok",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Solar charging is requested", off: "Solar charging is not requested"
+      },
+      {
+        id: "water-refill", category: "Industry & utilities", icon: "🚰", title: "Water reservoir refill",
+        description: "A refill request is made when the reservoir is low and supply is available, except during maintenance.",
+        labels: ["Reservoir low", "Water supply available", "Maintenance mode"],
+        demoInputs: [true, true, false],
+        equation: "Refill = low ∧ supply ∧ ¬maintenance",
+        evaluate: x => x[0] && x[1] && !x[2],
+        on: "Refill request is active", off: "Refill is paused"
+      },
+      {
+        id: "bicycle-brake-light", category: "Vehicles & transport", icon: "🚲", title: "Bicycle brake light",
+        description: "A smart rear light brightens when braking in automatic mode and the battery is charged.",
+        labels: ["Brake pressed", "Battery charged", "Automatic mode"],
+        demoInputs: [true, true, true],
+        equation: "Brake light = braking ∧ battery_ok ∧ auto_mode",
+        evaluate: x => x[0] && x[1] && x[2],
+        on: "Bright brake-light output is active", off: "Brake light stays at its normal setting"
       }
     ];
     const circuitInputLabels = ["A", "B", "C", "D", "E", "F"];
